@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -16,17 +16,26 @@
 :root {
   --bg: #10130e; --fg: #eceee8; --card: #181c16; --muted: #1e231c;
   --muted-fg: #8a8f86; --ok: #8fb584; --warn: #c8946e; --border: #2a2d2a;
+  --acc3: #7fa3c9; --acc4: #b98fc0;
+  /* Отдельный тон для надписей опасных кнопок: --warn хорош как заливка,
+     но как текст на приглушённом фоне не дотягивает до нормы контраста. */
+  --danger: #e0a383;
   --shadow: 0 0 0 1px rgb(255 255 255 / 0.08);
+  /* Раньше здесь стояли IBM Plex Sans и Barlow Condensed, которые файл нигде
+     не подгружал: на телефоне всё рисовалось системным шрифтом и Arial Narrow.
+     Встраивать шрифты в один файл — плюс 300 КБ, поэтому честно берём системный. */
+  --display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
 }
 html[data-theme="light"] {
   --bg: #f1efe4; --fg: #1c1d1a; --card: #fffcf4; --muted: #e6e2d4;
+  --acc3: #2f5a7b; --acc4: #74497f; --danger: #8a3f1c;
   --muted-fg: #5c6058; --ok: #2f6b38; --warn: #a05a38; --border: #d4d0c2;
   --shadow: 0 0 0 1px rgb(28 29 26 / 0.1);
 }
 * { box-sizing: border-box; }
 html, body {
   margin: 0; min-height: 100dvh; background: var(--bg); color: var(--fg);
-  font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
@@ -47,20 +56,16 @@ input, textarea { font: inherit; color: inherit; background: var(--muted); borde
     var(--bg);
 }
 header { display: flex; align-items: center; justify-content: space-between; }
-.logo { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-size: 28px; letter-spacing: .22em; text-decoration: none; color: inherit; }
-h1 { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-size: 36px; letter-spacing: .04em; margin: 8px 0 12px; font-weight: 600; }
+.logo { font-family: var(--display); font-size: 28px; letter-spacing: .22em; text-decoration: none; color: inherit; }
+h1 { font-family: var(--display); font-size: 36px; letter-spacing: .04em; margin: 8px 0 12px; font-weight: 600; }
 h2 { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted-fg); margin: 18px 0 8px; }
 .card { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 14px; }
 .muted { color: var(--muted-fg); font-size: 14px; line-height: 1.5; }
 .row { display: flex; gap: 8px; align-items: center; }
 .btn { min-height: 44px; border: 0; border-radius: 10px; background: var(--fg); color: var(--bg); padding: 0 14px; font-weight: 600; }
 .btn.ghost { background: var(--muted); color: var(--fg); }
-.btn.ok {
-  background: #3d5a3a;
-  background: color-mix(in oklab, var(--ok) 30%, var(--muted));
-  color: var(--fg);
-}
 .btn.full { width: 100%; }
+.btn[disabled] { opacity: .4; }
 .grid { display: grid; gap: 8px; }
 .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .cal b { text-align: center; font-size: 11px; color: var(--muted-fg); font-weight: 500; padding: 6px 0; }
@@ -75,16 +80,18 @@ h2 { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: v
   justify-content: center;
   gap: 2px;
   font-size: 15px;
+  position: relative;
   transition: transform 0.1s ease;
 }
 .day:active { transform: scale(0.95); }
-.day.has-a {
-  background: color-mix(in oklab, var(--ok) 25%, var(--card));
-  border-color: var(--ok);
-}
-.day.has-b {
-  background: color-mix(in oklab, var(--warn) 25%, var(--card));
-  border-color: var(--warn);
+.day.k0 { background: color-mix(in oklab, var(--ok) 25%, var(--card)); border-color: var(--ok); }
+.day.k1 { background: color-mix(in oklab, var(--warn) 25%, var(--card)); border-color: var(--warn); }
+.day.k2 { background: color-mix(in oklab, var(--acc3) 25%, var(--card)); border-color: var(--acc3); }
+.day.k3 { background: color-mix(in oklab, var(--acc4) 25%, var(--card)); border-color: var(--acc4); }
+.day.kx { background: color-mix(in oklab, var(--muted-fg) 22%, var(--card)); border-color: var(--muted-fg); }
+.day.part::after {
+  content: ""; position: absolute; right: 4px; top: 4px;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--muted-fg);
 }
 .day.on {
   outline: 2px solid var(--fg);
@@ -95,12 +102,10 @@ h2 { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: v
   font-weight: 700;
   color: var(--fg);
 }
-.day.has-b .mark {
-  color: var(--warn);
-}
 .legend {
   display: flex;
-  gap: 16px;
+  gap: 12px;
+  flex-wrap: wrap;
   justify-content: center;
   margin-top: 14px;
   font-size: 12px;
@@ -152,24 +157,63 @@ nav.tab a.active {
   color: var(--bg);
 }
 .sets { display: grid; gap: 6px; margin-top: 8px; }
-.set { display: grid; grid-template-columns: 44px 1fr 1fr 40px 36px; gap: 5px; align-items: center; }
-.set input { height: 42px; text-align: center; width: 100%; }
-.check { height: 42px; border: 0; border-radius: 8px; background: var(--muted); }
+.set { display: grid; grid-template-columns: 42px 1fr 1fr 38px 44px; gap: 5px; align-items: center; }
+.set.u { grid-template-columns: 42px 1fr .85fr .85fr 38px 44px; }
+.set.t { grid-template-columns: 42px 1fr 38px 44px; }
+.sets:has(.del) .set { grid-template-columns: 42px 1fr 1fr 38px 44px 32px; }
+.sets:has(.del) .set.u { grid-template-columns: 42px 1fr .85fr .85fr 38px 44px 32px; }
+.sets:has(.del) .set.t { grid-template-columns: 42px 1fr 38px 44px 32px; }
+.set input { height: 44px; text-align: center; width: 100%; min-width: 0; }
+.check { height: 44px; min-width: 44px; border: 0; border-radius: 8px; background: var(--muted); font-size: 17px; }
 .check.on { background: var(--ok); color: var(--bg); }
-.del { height: 42px; border: 0; border-radius: 8px; background: transparent; color: var(--muted-fg); font-size: 20px; }
-.timer {
-  position: fixed; left: 12px; right: 12px; z-index: 40;
-  bottom: calc(74px + env(safe-area-inset-bottom));
-  max-width: 406px; margin: 0 auto;
-  background: var(--card);
-  border-radius: 16px; box-shadow: var(--shadow); padding: 10px;
+.skind {
+  height: 44px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--muted-fg); font-size: 12px; padding: 0;
 }
-.chips { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 6px; }
+.rpe {
+  height: 44px; border: 0; border-radius: 8px; background: var(--muted);
+  color: var(--muted-fg); font-size: 14px; font-weight: 600; padding: 0;
+}
+.rpe.on { color: var(--fg); }
+.del { height: 44px; min-width: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--muted-fg); font-size: 20px; padding: 0; }
+.ex-head {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  border: 0; background: transparent; text-align: left; min-height: 48px; padding: 0;
+}
+h1.day-title { font-size: 24px; margin: 4px 0 10px; letter-spacing: 0; }
+/* Подсказка с прошлого раза бывает в пять строк и отжимает поля подходов
+   под сгиб. Показываем две строки, остальное — по касанию. */
+.cue {
+  margin-top: 8px; padding: 8px 10px; border-radius: 8px; width: 100%;
+  background: color-mix(in oklab, var(--ok) 14%, var(--muted));
+  color: var(--fg); border: 0; text-align: left;
+  font-size: 14px; line-height: 1.45;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
+  overflow: hidden; max-height: 57px;
+}
+.cue.open { -webkit-line-clamp: unset; display: block; max-height: none; }
+.more { margin-top: 12px; }
+.more summary { min-height: 32px; display: flex; align-items: center; font-size: 14px; }
+.banner {
+  position: sticky; top: 0; z-index: 80;
+  background: var(--warn); color: #fff;
+  padding: 10px 16px; font-size: 13px; line-height: 1.4; text-align: center;
+}
+.hist { display: grid; gap: 6px; }
+.hist-row { display: grid; grid-template-columns: 58px 1fr; gap: 8px; align-items: baseline; font-size: 14px; }
+.spark { display: flex; align-items: flex-end; gap: 3px; height: 72px; margin: 8px 0 4px; }
+.spark i { flex: 1; background: var(--ok); border-radius: 2px 2px 0 0; min-height: 2px; display: block; }
+.pick-row {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  min-height: 48px; border: 0; background: transparent; text-align: left;
+  border-bottom: 1px solid var(--border); padding: 4px 0;
+}
+.chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); gap: 6px; }
 .chip {
   background: #2f3a2c;
   background: color-mix(in oklab, var(--ok) 18%, var(--muted));
   height: 48px; border: 0; border-radius: 8px;
-  font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-size: 20px;
+  font-family: var(--display); font-size: 20px;
 }
 .alert {
   position: fixed; inset: 0; z-index: 60;
@@ -178,7 +222,7 @@ nav.tab a.active {
   backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px;
 }
 .alert .box { width: min(400px, 100%); background: var(--card); color: var(--fg); border-radius: 18px; padding: 22px; box-shadow: var(--shadow); }
-.big { font-family: "Barlow Condensed", "Arial Narrow", sans-serif; font-size: 42px; margin: 6px 0 12px; }
+.big { font-family: var(--display); font-size: 42px; margin: 6px 0 12px; }
 .hidden { display: none !important; }
 .ico { width: 44px; height: 44px; border: 0; background: transparent; color: var(--muted-fg); font-size: 18px; }
 .ex { margin-bottom: 10px; }
@@ -190,10 +234,12 @@ nav.tab a.active {
   background: color-mix(in oklab, var(--ok) 25%, var(--muted));
 }
 /* Плавающая кнопка таймера */
+/* Слева, а не справа: справа идёт колонка ✓, и круглая кнопка накрывала
+   самый нажимаемый элемент экрана. */
 .fab-timer {
   position: fixed;
   z-index: 45;
-  right: 16px;
+  left: max(16px, calc(50vw - 199px));
   bottom: calc(70px + env(safe-area-inset-bottom));
   width: 56px;
   height: 56px;
@@ -256,7 +302,7 @@ nav.tab a.active {
   color: var(--muted-fg);
 }
 .timer-sheet .big-time {
-  font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+  font-family: var(--display);
   font-size: 40px;
   font-weight: 600;
   text-align: center;
@@ -284,23 +330,15 @@ nav.tab a.active {
   box-shadow: var(--shadow);
 }
 .modal .box h2 { margin-top: 0; }
-.modal .ex-edit-row {
-  display: grid;
-  grid-template-columns: 1fr 60px 60px 60px 36px;
-  gap: 6px;
-  align-items: center;
-  margin-bottom: 8px;
-}
-.modal .ex-edit-row input {
-  height: 40px;
-  padding: 0 8px;
-  width: 100%;
-}
 .modal .btn-row {
   display: flex;
   gap: 8px;
   margin-top: 16px;
 }
+.prog-ex { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.prog-ex:last-child { border-bottom: 0; }
+.prog-ex .del:disabled { opacity: .25; }
+.modal label.muted { font-size: 12px; }
 </style>
 </head>
 <body>
@@ -314,8 +352,10 @@ nav.tab a.active {
 <div id="timer-root"></div>
 <div id="program-modal" class="modal hidden"></div>
 <div id="note-modal" class="modal hidden"></div>
+<div id="ex-modal" class="modal hidden"></div>
+<div id="pick-modal" class="modal hidden"></div>
 <script>
-window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"Понедельник и пятница","blurb":"Тяга + жим, затем изоляция рук. Порядок фиксированный.","exercises":[{"id":"a-pullups","number":1,"name":"Подтягивания с рюкзаком","shortName":"Подтягивания","targetSetCount":2,"targetReps":"6–10","restSec":150,"notes":"Разминка 3 повторения. Рабочих — максимум 1–2, не раздувать до пяти. Если пальцы ноют — пропуск. Негативы только в конце, если отказ.","unit":"reps"},{"id":"a-pushups","number":2,"name":"Отжимания с рюкзаком","shortName":"Отжимания","targetSetCount":3,"targetReps":"8–15","restSec":150,"notes":"Техника важнее веса. Потолок 15 кг, пока не будет 3×10–12 с ровной спиной. Не прыгать на 17,5 / 20. Снять видео спины, если сомневаешься.","unit":"reps"},{"id":"a-rows","number":3,"name":"Тяга гантелей в наклоне (на стульях)","shortName":"Тяга в наклоне","targetSetCount":4,"targetReps":"8–12","restSec":105,"notes":"Спина ровная линейкой, не округлять. Вес не увеличивать — сейчас 11 кг. Ниже опускать руку, полная амплитуда. Все 4 подхода чистые по 10.","unit":"reps"},{"id":"a-triceps","number":4,"name":"Трицепс разгибания из-за головы","shortName":"Трицепс из-за головы","targetSetCount":3,"targetReps":"10–12","restSec":75,"notes":"Полная параллель за головой. После тяжёлых отжиманий начинать с 5 кг, затем 6. Далеко от отжиманий — это нормально: преутомление уже есть, изоляция в конце.","unit":"reps"},{"id":"a-biceps","number":5,"name":"Бицепс гантелями (поочерёдно)","shortName":"Бицепс","targetSetCount":3,"targetReps":"10–12","restSec":75,"notes":"Фикс локоть, полное распрямление. 10 кг чисто. Если связки локтя или бицепса справа ноют — пропуск, не делать сразу после тяжёлой тяги.","unit":"reps"}]},{"kind":"B","title":"Низ + пресс","days":"Среда","blurb":"Задняя цепь, квадрицепс, кор, икры.","exercises":[{"id":"b-rdl","number":1,"name":"Румынская тяга с гантелями","shortName":"Румынская тяга","targetSetCount":3,"targetReps":"8–12","restSec":150,"notes":"Нейтральная спина обязательно. 15 кг каждая гантель. Разминка со своим весом 12 раз.","unit":"reps"},{"id":"b-goblet","number":2,"name":"Кубковый присед (с одной гантелью у груди)","shortName":"Кубковый присед","targetSetCount":3,"targetReps":"10–15","restSec":105,"notes":"15 кг, не 18. Медленный темп + пауза 1 сек внизу. 18 кг вернём, когда 15 × 12 × 3 будут лёгкими и с паузой.","unit":"reps"},{"id":"b-abs","number":3,"name":"Подъём на пресс с блином","shortName":"Пресс с блином","targetSetCount":3,"targetReps":"12–15","restSec":60,"notes":"Блин 10 кг держать перед собой. Сейчас рабочие 12. Цель — дойти до 15–20 без читинга.","unit":"reps"},{"id":"b-legs","number":4,"name":"Подъёмы ног лёжа (полная амплитуда)","shortName":"Подъёмы ног","targetSetCount":3,"targetReps":"20","restSec":60,"notes":"Ноги почти до пола, контроль. Вверху ещё выше поднимать таз. Без виса на турнике.","unit":"reps"},{"id":"b-plank","number":5,"name":"Планка (с рюкзаком или без)","shortName":"Планка","targetSetCount":1,"targetReps":"40–60 сек","restSec":60,"notes":"Можно чередовать обычную и боковую. После неё — икры.","unit":"time"},{"id":"b-calves","number":6,"name":"Подъём на носки стоя","shortName":"Икры","targetSetCount":3,"targetReps":"15","restSec":90,"notes":"Последнее в Б. Полная амплитуда, пауза вверху. Своим весом или с гантелями. 3×15.","unit":"reps"}]}],"sessions":[{"id":"s-2026-07-10","date":"2026-07-10","kind":"A","status":"partial","notes":"Фрагмент: тяга, трицепс. Совет на бицепс — 8 кг 3×10 после лёгкой разминки.","exercises":[{"exerciseId":"a-rows","sets":[{"kind":"warmup","reps":10,"weightKg":6,"done":true},{"kind":"work","reps":10,"weightKg":8,"done":true},{"kind":"work","reps":10,"weightKg":8,"done":true},{"kind":"work","reps":10,"weightKg":8,"done":true}]},{"exerciseId":"a-triceps","note":"После тяжёлых отжиманий вес попроще.","sets":[{"kind":"warmup","reps":8,"weightKg":4,"done":true},{"kind":"work","reps":8,"weightKg":6,"note":"левой только 6 во втором","done":true},{"kind":"work","reps":8,"weightKg":5,"done":true},{"kind":"work","reps":8,"weightKg":5,"done":true}]}]},{"id":"s-2026-07-17","date":"2026-07-17","kind":"A","status":"complete","notes":"Без подтягиваний — связки с обратной стороны локтя. Бицепс после тяги на первом подходе «не хватило мощи».","exercises":[{"exerciseId":"a-pullups","skipped":true,"note":"Связки локтя","sets":[]},{"exerciseId":"a-pushups","note":"Средний хват.","sets":[{"kind":"warmup","reps":12,"weightKg":0,"done":true},{"kind":"work","reps":12,"weightKg":12.5,"done":true},{"kind":"work","reps":12,"weightKg":12.5,"done":true},{"kind":"work","reps":12,"weightKg":12.5,"done":true},{"kind":"work","reps":8,"weightKg":12.5,"note":"не дожал, добил широким и без рюкзака","done":true}]},{"exerciseId":"a-rows","sets":[{"kind":"warmup","reps":10,"weightKg":6,"done":true},{"kind":"work","reps":10,"weightKg":9,"done":true},{"kind":"work","reps":10,"weightKg":9,"done":true},{"kind":"work","reps":10,"weightKg":9,"done":true},{"kind":"work","reps":12,"weightKg":9,"note":"чуть с читингом","done":true}]},{"exerciseId":"a-triceps","sets":[{"kind":"warmup","reps":12,"weightKg":4,"done":true},{"kind":"work","reps":8,"weightKg":6,"note":"сложно","done":true},{"kind":"work","reps":8,"weightKg":5,"done":true},{"kind":"work","reps":8,"weightKg":5,"done":true},{"kind":"work","reps":8,"weightKg":5,"done":true}]},{"exerciseId":"a-biceps","note":"Первый рабочий слабый после тяги.","sets":[{"kind":"warmup","reps":10,"weightKg":9,"note":"двумя руками","done":true},{"kind":"work","reps":8,"weightKg":8,"done":true},{"kind":"work","reps":8,"weightKg":8,"done":true},{"kind":"work","reps":8,"weightKg":8,"done":true},{"kind":"work","reps":12,"weightKg":8,"done":true}]}]},{"id":"s-2026-07-20","date":"2026-07-20","kind":"A","status":"complete","notes":"Тяга ушла раньше отжиманий — так больше не делать. После подтягиваний сразу отжиматься.","exercises":[{"exerciseId":"a-pullups","note":"След. раз 4×6–7, отдых 2,5 мин.","sets":[{"kind":"warmup","reps":3,"done":true},{"kind":"work","reps":6,"done":true},{"kind":"work","reps":6,"done":true},{"kind":"work","reps":6,"done":true},{"kind":"work","reps":5,"done":true}]},{"exerciseId":"a-pushups","sets":[{"kind":"warmup","reps":10,"weightKg":0,"done":true},{"kind":"work","reps":8,"weightKg":15,"note":"еле","done":true},{"kind":"work","reps":8,"weightKg":15,"done":true},{"kind":"work","reps":8,"weightKg":15,"note":"7 + 8-й с отдышкой","done":true}]},{"exerciseId":"a-rows","note":"Сделано до отжиманий — ошибка порядка.","sets":[{"kind":"warmup","reps":10,"weightKg":6,"done":true},{"kind":"work","reps":10,"weightKg":9,"done":true},{"kind":"work","reps":10,"weightKg":9,"done":true},{"kind":"work","reps":10,"weightKg":9,"done":true}]},{"exerciseId":"a-triceps","sets":[{"kind":"warmup","reps":12,"weightKg":4,"done":true},{"kind":"work","reps":10,"weightKg":5,"done":true},{"kind":"work","reps":10,"weightKg":5,"done":true}]},{"exerciseId":"a-biceps","sets":[{"kind":"work","reps":8,"weightKg":8,"done":true},{"kind":"work","reps":8,"weightKg":8,"done":true},{"kind":"work","reps":10,"weightKg":8,"done":true}]}]},{"id":"s-2026-07-24","date":"2026-07-24","kind":"A","status":"complete","exercises":[{"exerciseId":"a-pullups","sets":[{"kind":"warmup","reps":3,"done":true},{"kind":"work","reps":6,"done":true},{"kind":"work","reps":6,"done":true},{"kind":"work","reps":6,"done":true},{"kind":"work","reps":6,"note":"последний тяжёлый, но смог","done":true}]},{"exerciseId":"a-pushups","sets":[{"kind":"warmup","reps":10,"weightKg":0,"done":true},{"kind":"work","reps":8,"weightKg":13,"done":true},{"kind":"work","reps":8,"weightKg":13,"done":true},{"kind":"work","reps":6,"weightKg":15,"done":true},{"kind":"work","reps":6,"weightKg":15,"done":true},{"kind":"backoff","reps":4,"weightKg":10,"done":true},{"kind":"backoff","reps":3,"weightKg":0,"done":true}]},{"exerciseId":"a-rows","sets":[{"kind":"warmup","reps":10,"weightKg":6,"done":true},{"kind":"work","reps":10,"weightKg":9,"done":true},{"kind":"work","reps":10,"weightKg":9,"done":true},{"kind":"work","reps":10,"weightKg":9,"done":true},{"kind":"work","reps":10,"weightKg":9,"done":true}]},{"exerciseId":"a-triceps","sets":[{"kind":"warmup","reps":10,"weightKg":4,"done":true},{"kind":"work","reps":10,"weightKg":6,"done":true},{"kind":"work","reps":10,"weightKg":6,"done":true},{"kind":"work","reps":10,"weightKg":6,"done":true},{"kind":"backoff","reps":10,"weightKg":5,"done":true}]},{"exerciseId":"a-biceps","sets":[{"kind":"work","reps":10,"weightKg":9,"done":true},{"kind":"work","reps":10,"weightKg":9,"done":true},{"kind":"work","reps":8,"weightKg":9,"done":true}]}]},{"id":"s-2026-07-27","date":"2026-07-27","kind":"A","status":"complete","notes":"Отжимания: не увеличивать вес, пока не будет уверенных 10–12 с ровной спиной на 4 подхода. Снять видео.","exercises":[{"exerciseId":"a-pullups","note":"Уверенно.","sets":[{"kind":"warmup","reps":3,"done":true},{"kind":"work","reps":6,"done":true},{"kind":"work","reps":6,"done":true},{"kind":"work","reps":6,"done":true},{"kind":"work","reps":6,"done":true}]},{"exerciseId":"a-pushups","sets":[{"kind":"warmup","reps":10,"weightKg":0,"done":true},{"kind":"work","reps":8,"weightKg":15,"done":true},{"kind":"work","reps":8,"weightKg":15,"done":true},{"kind":"work","reps":6,"weightKg":15,"note":"7-й через 15 сек, 8-й не смог","done":true},{"kind":"work","reps":4,"weightKg":15,"done":true},{"kind":"backoff","reps":4,"weightKg":10,"done":true},{"kind":"backoff","reps":3,"weightKg":0,"done":true}]},{"exerciseId":"a-rows","note":"Тяжело, но сделал.","sets":[{"kind":"warmup","reps":10,"weightKg":6,"done":true},{"kind":"work","reps":10,"weightKg":10,"done":true},{"kind":"work","reps":10,"weightKg":10,"done":true},{"kind":"work","reps":10,"weightKg":10,"done":true},{"kind":"work","reps":10,"weightKg":10,"done":true}]},{"exerciseId":"a-triceps","sets":[{"kind":"warmup","reps":10,"weightKg":4,"done":true},{"kind":"work","reps":8,"weightKg":6,"done":true},{"kind":"work","reps":8,"weightKg":6,"done":true},{"kind":"work","reps":8,"weightKg":6,"done":true},{"kind":"backoff","reps":9,"weightKg":5,"done":true}]},{"exerciseId":"a-biceps","sets":[{"kind":"work","reps":8,"weightKg":9,"done":true},{"kind":"work","reps":8,"weightKg":10,"done":true},{"kind":"work","reps":8,"weightKg":10,"done":true},{"kind":"work","reps":6,"weightKg":10,"done":true},{"kind":"backoff","reps":5,"weightKg":9,"note":"добил двумя руками 7","done":true}]}]},{"id":"s-2026-07-29","date":"2026-07-29","kind":"B","status":"complete","exercises":[{"exerciseId":"b-rdl","note":"Максимум 15 кг каждая.","sets":[{"kind":"work","reps":12,"weightKg":15,"done":true},{"kind":"work","reps":12,"weightKg":15,"done":true},{"kind":"work","reps":12,"weightKg":15,"done":true},{"kind":"work","reps":12,"weightKg":15,"done":true}]},{"exerciseId":"b-goblet","sets":[{"kind":"work","reps":12,"weightKg":18,"done":true},{"kind":"work","reps":12,"weightKg":18,"done":true},{"kind":"work","reps":12,"weightKg":18,"done":true}]},{"exerciseId":"b-abs","sets":[{"kind":"work","reps":12,"weightKg":10,"done":true},{"kind":"work","reps":12,"weightKg":10,"done":true},{"kind":"work","reps":12,"weightKg":10,"done":true}]},{"exerciseId":"b-legs","sets":[{"kind":"work","reps":15,"done":true},{"kind":"work","reps":20,"done":true},{"kind":"work","reps":20,"done":true}]},{"exerciseId":"b-plank","sets":[{"kind":"work","done":true}]}]},{"id":"s-2026-07-31","date":"2026-07-31","kind":"A","status":"complete","notes":"Отжимания шли плохо. След. раз первый рабочий не сразу 15, а 12,5.","exercises":[{"exerciseId":"a-pullups","sets":[{"kind":"warmup","reps":3,"done":true},{"kind":"work","reps":6,"done":true},{"kind":"work","reps":6,"done":true},{"kind":"work","reps":8,"note":"после большого отдыха","done":true},{"kind":"work","reps":5,"done":true},{"kind":"backoff","reps":3,"note":"через 45 сек","done":true},{"kind":"backoff","reps":1,"note":"через 20 сек + негативы","done":true}]},{"exerciseId":"a-pushups","sets":[{"kind":"warmup","reps":10,"weightKg":0,"done":true},{"kind":"work","reps":8,"weightKg":15,"done":true},{"kind":"work","reps":9,"weightKg":15,"done":true},{"kind":"work","reps":6,"weightKg":15,"done":true},{"kind":"work","reps":6,"weightKg":15,"done":true},{"kind":"backoff","reps":4,"weightKg":10,"done":true},{"kind":"backoff","reps":4,"weightKg":0,"done":true}]},{"exerciseId":"a-rows","sets":[{"kind":"warmup","reps":10,"weightKg":6,"done":true},{"kind":"work","reps":10,"weightKg":10,"done":true},{"kind":"work","reps":10,"weightKg":10,"done":true},{"kind":"work","reps":10,"weightKg":10,"done":true},{"kind":"work","reps":10,"weightKg":10,"done":true}]},{"exerciseId":"a-triceps","sets":[{"kind":"warmup","reps":10,"weightKg":4,"done":true},{"kind":"work","reps":8,"weightKg":6,"done":true},{"kind":"work","reps":8,"weightKg":6,"done":true},{"kind":"work","reps":8,"weightKg":6,"done":true},{"kind":"work","reps":8,"weightKg":6,"done":true}]},{"exerciseId":"a-biceps","sets":[{"kind":"warmup","reps":8,"weightKg":6,"note":"двумя руками","done":true},{"kind":"work","reps":8,"weightKg":10,"done":true},{"kind":"work","reps":8,"weightKg":10,"done":true},{"kind":"work","reps":8,"weightKg":10,"done":true},{"kind":"backoff","reps":8,"weightKg":9,"note":"добил двумя 5","done":true}]}]},{"id":"s-2026-08-03","date":"2026-08-03","kind":"A","status":"complete","notes":"Подтягивания: руки уставшие, 3–4 не добивал.","exercises":[{"exerciseId":"a-pullups","sets":[{"kind":"warmup","reps":3,"done":true},{"kind":"work","reps":8,"done":true},{"kind":"work","reps":8,"done":true},{"kind":"work","reps":6,"done":true},{"kind":"work","reps":6,"done":true}]},{"exerciseId":"a-pushups","sets":[{"kind":"warmup","reps":12,"weightKg":0,"done":true},{"kind":"work","reps":8,"weightKg":15,"done":true},{"kind":"work","reps":8,"weightKg":15,"done":true},{"kind":"work","reps":6,"weightKg":15,"note":"мини-отдых 10 сек и ещё 2","done":true},{"kind":"work","reps":5,"weightKg":15,"note":"добивка 2+1, без рюкзака 3","done":true}]},{"exerciseId":"a-rows","sets":[{"kind":"warmup","reps":10,"weightKg":6,"done":true},{"kind":"work","reps":10,"weightKg":11,"done":true},{"kind":"work","reps":10,"weightKg":11,"done":true},{"kind":"work","reps":10,"weightKg":11,"done":true},{"kind":"work","reps":12,"weightKg":11,"done":true}]},{"exerciseId":"a-triceps","sets":[{"kind":"warmup","reps":12,"weightKg":4,"done":true},{"kind":"work","reps":8,"weightKg":6,"done":true},{"kind":"work","reps":8,"weightKg":6,"done":true},{"kind":"work","reps":8,"weightKg":6,"done":true},{"kind":"work","reps":8,"weightKg":6,"done":true},{"kind":"backoff","reps":8,"weightKg":4,"done":true}]},{"exerciseId":"a-biceps","sets":[{"kind":"warmup","reps":12,"weightKg":4,"done":true}]}]},{"id":"s-2026-08-05","date":"2026-08-05","kind":"B","status":"complete","exercises":[{"exerciseId":"b-rdl","sets":[{"kind":"warmup","reps":12,"weightKg":0,"done":true},{"kind":"work","reps":12,"weightKg":15,"done":true},{"kind":"work","reps":12,"weightKg":15,"done":true},{"kind":"work","reps":12,"weightKg":15,"done":true},{"kind":"work","reps":12,"weightKg":15,"done":true}]},{"exerciseId":"b-goblet","sets":[{"kind":"work","reps":12,"weightKg":18,"done":true},{"kind":"work","reps":12,"weightKg":18,"done":true},{"kind":"work","reps":12,"weightKg":18,"done":true},{"kind":"backoff","reps":12,"weightKg":0,"note":"пустой четвёртый","done":true}]},{"exerciseId":"b-abs","sets":[{"kind":"work","reps":12,"weightKg":10,"done":true},{"kind":"work","reps":12,"weightKg":10,"done":true},{"kind":"work","reps":12,"weightKg":10,"done":true}]},{"exerciseId":"b-legs","sets":[{"kind":"work","reps":12,"done":true},{"kind":"work","reps":12,"done":true},{"kind":"work","reps":20,"done":true}]},{"exerciseId":"b-plank","sets":[{"kind":"work","done":true}]}]},{"id":"s-2026-08-13","date":"2026-08-13","kind":"A","status":"complete","notes":"Неделя перерыва до этого. Тяга: вес не увеличивать, сильнее опускать руку.","exercises":[{"exerciseId":"a-pullups","sets":[{"kind":"warmup","reps":3,"done":true},{"kind":"work","reps":8,"done":true},{"kind":"work","reps":8,"done":true},{"kind":"work","reps":6,"note":"негативы после 30 сек","done":true},{"kind":"work","reps":6,"done":true}]},{"exerciseId":"a-pushups","sets":[{"kind":"warmup","reps":12,"weightKg":0,"done":true},{"kind":"work","reps":6,"weightKg":15,"done":true},{"kind":"work","reps":8,"weightKg":15,"done":true},{"kind":"work","reps":8,"weightKg":15,"note":"восьмой еле","done":true},{"kind":"work","reps":6,"weightKg":15,"done":true},{"kind":"backoff","reps":3,"weightKg":10,"done":true},{"kind":"backoff","reps":3,"weightKg":0,"done":true}]},{"exerciseId":"a-rows","sets":[{"kind":"warmup","reps":12,"weightKg":6,"done":true},{"kind":"work","reps":10,"weightKg":11,"done":true},{"kind":"work","reps":10,"weightKg":11,"done":true},{"kind":"work","reps":10,"weightKg":11,"done":true},{"kind":"work","reps":10,"weightKg":11,"done":true}]},{"exerciseId":"a-triceps","note":"Полная параллель за головой.","sets":[{"kind":"warmup","reps":12,"weightKg":4,"done":true},{"kind":"work","reps":10,"weightKg":6,"done":true},{"kind":"work","reps":8,"weightKg":6,"done":true},{"kind":"work","reps":8,"weightKg":6,"done":true},{"kind":"backoff","reps":10,"weightKg":5,"done":true},{"kind":"backoff","reps":5,"weightKg":4,"done":true}]},{"exerciseId":"a-biceps","sets":[{"kind":"warmup","reps":8,"weightKg":4,"note":"двумя руками","done":true},{"kind":"work","reps":8,"weightKg":10,"done":true},{"kind":"work","reps":8,"weightKg":10,"done":true},{"kind":"work","reps":8,"weightKg":10,"note":"с трудом, 4-й не стал","done":true},{"kind":"backoff","reps":6,"weightKg":10,"note":"двумя руками","done":true}]}]},{"id":"s-2026-08-17","date":"2026-08-17","kind":"A","status":"complete","notes":"Ноги в среду пропустил. Бицепс сделал раньше трицепса.","exercises":[{"exerciseId":"a-pullups","sets":[{"kind":"warmup","reps":3,"done":true},{"kind":"work","reps":6,"done":true},{"kind":"work","reps":8,"done":true},{"kind":"work","reps":8,"note":"третий трудно","done":true},{"kind":"work","reps":6,"done":true},{"kind":"work","reps":5,"done":true}]},{"exerciseId":"a-pushups","sets":[{"kind":"warmup","reps":12,"weightKg":0,"done":true},{"kind":"work","reps":6,"weightKg":15,"done":true},{"kind":"work","reps":8,"weightKg":15,"done":true},{"kind":"work","reps":8,"weightKg":15,"done":true},{"kind":"work","reps":8,"weightKg":15,"done":true},{"kind":"work","reps":6,"weightKg":15,"done":true}]},{"exerciseId":"a-rows","sets":[{"kind":"warmup","reps":12,"weightKg":6,"done":true},{"kind":"work","reps":10,"weightKg":11,"done":true},{"kind":"work","reps":12,"weightKg":11,"done":true},{"kind":"work","reps":10,"weightKg":11,"note":"трудно. След. раз спина ровно, все 4 по 10.","done":true}]},{"exerciseId":"a-triceps","sets":[{"kind":"warmup","reps":12,"weightKg":4,"done":true},{"kind":"work","reps":10,"weightKg":6,"done":true},{"kind":"work","reps":10,"weightKg":6,"done":true},{"kind":"work","reps":8,"weightKg":6,"note":"с трудом","done":true},{"kind":"backoff","reps":12,"weightKg":5,"done":true}]},{"exerciseId":"a-biceps","sets":[{"kind":"warmup","reps":8,"weightKg":11,"note":"двумя руками","done":true},{"kind":"work","reps":8,"weightKg":10,"note":"чисто, фикс локоть","done":true}]}]},{"id":"s-2026-08-19","date":"2026-08-19","kind":"B","status":"complete","notes":"Кубковый 15 кг вместо 18.","exercises":[{"exerciseId":"b-rdl","sets":[{"kind":"warmup","reps":12,"weightKg":0,"done":true},{"kind":"work","reps":12,"weightKg":10,"done":true},{"kind":"work","reps":12,"weightKg":15,"done":true},{"kind":"work","reps":12,"weightKg":15,"done":true},{"kind":"work","reps":12,"weightKg":15,"done":true}]},{"exerciseId":"b-goblet","note":"15 вместо 18.","nextCue":"15 кг, не 18. Пауза 1 сек внизу.","sets":[{"kind":"work","reps":12,"weightKg":15,"done":true},{"kind":"work","reps":12,"weightKg":15,"done":true},{"kind":"work","reps":12,"weightKg":15,"done":true},{"kind":"work","reps":12,"weightKg":15,"done":true}]},{"exerciseId":"b-abs","sets":[{"kind":"work","reps":12,"weightKg":10,"done":true},{"kind":"work","reps":12,"weightKg":10,"done":true},{"kind":"work","reps":12,"weightKg":10,"done":true}]},{"exerciseId":"b-legs","sets":[{"kind":"work","reps":12,"done":true},{"kind":"work","reps":12,"done":true},{"kind":"work","reps":20,"done":true}]},{"exerciseId":"b-plank","sets":[{"kind":"work","done":true}]}]},{"id":"s-2026-08-22","date":"2026-08-22","kind":"A","status":"complete","notes":"Бицепс после тяги: связки правой руки побаливают. 17,5 и 20 кг в отжиманиях — выше потолка.","exercises":[{"exerciseId":"a-pullups","sets":[{"kind":"warmup","reps":3,"done":true},{"kind":"work","reps":6,"done":true},{"kind":"work","reps":8,"done":true},{"kind":"work","reps":8,"note":"трудно, один раз отдых 3 мин","done":true},{"kind":"work","reps":5,"done":true},{"kind":"work","reps":6,"done":true}]},{"exerciseId":"a-pushups","nextCue":"Потолок 15 кг. Сначала 3×10–12 с ровной спиной.","sets":[{"kind":"warmup","reps":12,"weightKg":0,"done":true},{"kind":"work","reps":8,"weightKg":15,"done":true},{"kind":"work","reps":8,"weightKg":15,"done":true},{"kind":"work","reps":6,"weightKg":17.5,"done":true},{"kind":"work","reps":6,"weightKg":20,"done":true},{"kind":"backoff","reps":8,"weightKg":15,"done":true}]},{"exerciseId":"a-rows","nextCue":"Спина линейкой, все 4 по 10 чисто. Вес не поднимать.","sets":[{"kind":"warmup","reps":12,"weightKg":6,"done":true},{"kind":"work","reps":10,"weightKg":11,"done":true},{"kind":"work","reps":10,"weightKg":11,"done":true},{"kind":"work","reps":10,"weightKg":11,"note":"трудно. След. раз ровная спина, все 4 по 10.","done":true},{"kind":"work","reps":10,"weightKg":11,"done":true}]},{"exerciseId":"a-triceps","sets":[{"kind":"warmup","reps":12,"weightKg":4,"done":true},{"kind":"work","reps":10,"weightKg":6,"done":true},{"kind":"work","reps":8,"weightKg":6,"done":true},{"kind":"work","reps":8,"weightKg":6,"done":true},{"kind":"work","reps":8,"weightKg":6,"note":"трудно","done":true},{"kind":"backoff","reps":10,"weightKg":5,"done":true}]},{"exerciseId":"a-biceps","note":"Связки справа.","nextCue":"Если связки ноют — пропуск, не сразу после тяги.","sets":[{"kind":"warmup","reps":8,"weightKg":11,"note":"двумя руками","done":true},{"kind":"work","reps":8,"weightKg":10,"note":"чисто, фикс локоть","done":true}]}]},{"id":"s-2026-08-24","date":"2026-08-24","kind":"B","status":"open","exercises":[{"exerciseId":"b-rdl","note":"Разминка со своим весом 12 раз. 3 подхода максимальный вес на двух гантелях 12 раз (15 кг каждая). ЛУЧШЕ ДЕЛАТЬ РАЗМИНОЧНЫЙ.","sets":[{"kind":"warmup","reps":12,"weightKg":0,"done":false},{"kind":"work","reps":12,"weightKg":15,"done":false},{"kind":"work","reps":12,"weightKg":15,"done":false},{"kind":"work","reps":12,"weightKg":15,"done":false}]},{"exerciseId":"b-goblet","note":"18 кг, 12 раз, 3 подхода (вместо 4)","sets":[{"kind":"work","reps":12,"weightKg":18,"done":false},{"kind":"work","reps":12,"weightKg":18,"done":false},{"kind":"work","reps":12,"weightKg":18,"done":false}]},{"exerciseId":"b-abs","note":"10 кг, 12 раз, 3 подхода","sets":[{"kind":"work","reps":12,"weightKg":10,"done":false},{"kind":"work","reps":12,"weightKg":10,"done":false},{"kind":"work","reps":12,"weightKg":10,"done":false}]},{"exerciseId":"b-legs","note":"2 подхода по 12 раз, 3-й 20 раз","sets":[{"kind":"work","reps":12,"done":false},{"kind":"work","reps":12,"done":false},{"kind":"work","reps":20,"done":false}]},{"exerciseId":"b-plank","note":"1 минута","sets":[{"kind":"work","done":false}]},{"exerciseId":"b-calves","note":"3 подхода с порога в ванной по 15 раз","sets":[{"kind":"work","reps":15,"done":false},{"kind":"work","reps":15,"done":false},{"kind":"work","reps":15,"done":false}]}]},{"id":"s-2026-08-27","date":"2026-08-27","kind":"A","status":"complete","notes":"Потренил норм, бицепсу нагрузки хватило. Груди будто тоже.","exercises":[{"exerciseId":"a-pullups","nextCue":"Добавил перерыв не 2,5, а 3 минуты – хватает. Три подхода уверенные (третий трудновато, четвёртый решил не делать). Три негатива через 30 секунд.","sets":[{"kind":"warmup","reps":3,"weightKg":0,"done":true},{"kind":"work","reps":6,"weightKg":5,"done":true},{"kind":"work","reps":6,"weightKg":5,"done":true},{"kind":"work","reps":6,"weightKg":5,"done":true},{"kind":"work","reps":8,"weightKg":0,"done":true},{"kind":"work","reps":3,"weightKg":0,"done":true}]},{"exerciseId":"a-pushups","nextCue":"Через 45 секунд после 4-го подхода добил 12,5 кг на 5 раз.","sets":[{"kind":"warmup","reps":12,"weightKg":0,"done":true},{"kind":"work","reps":8,"weightKg":15,"done":true},{"kind":"work","reps":8,"weightKg":17.5,"done":true},{"kind":"work","reps":8,"weightKg":17.5,"done":true},{"kind":"work","reps":8,"weightKg":17.5,"done":true},{"kind":"backoff","reps":5,"weightKg":12.5,"done":true}]},{"exerciseId":"a-rows","nextCue":"Трудно было для правой руки (заболело типа брахиалиса). Хорошо, что следом идёт трицепс.","sets":[{"kind":"warmup","reps":12,"weightKg":6,"done":true},{"kind":"work","reps":10,"weightKg":11,"done":true},{"kind":"work","reps":10,"weightKg":11,"done":true},{"kind":"work","reps":10,"weightKg":11,"done":true},{"kind":"work","reps":10,"weightKg":11,"done":true}]},{"exerciseId":"a-triceps","nextCue":"Третий подход еле сделал. Отдых 2 минуты. Первый сделал, но левой было тяжко.","sets":[{"kind":"warmup","reps":12,"weightKg":4,"done":true},{"kind":"work","reps":10,"weightKg":6,"done":true},{"kind":"work","reps":10,"weightKg":6,"done":true},{"kind":"work","reps":10,"weightKg":6,"done":true},{"kind":"backoff","reps":12,"weightKg":4,"done":true},{"kind":"warmup","reps":7,"weightKg":5.5,"done":true},{"kind":"work","reps":10,"weightKg":11,"done":true},{"kind":"work","reps":8,"weightKg":11,"done":true},{"kind":"work","reps":8,"weightKg":11,"done":true}]},{"exerciseId":"a-biceps","sets":[{"kind":"warmup","reps":0,"weightKg":0,"done":true}]}]}],"cues":{"a-pullups":"Рабочих 1–2, не пять. Негативы только в конце, если отказ.","a-pushups":"Потолок 15 кг. Сначала 3×10–12 с ровной спиной, без 17,5 и 20.","a-rows":"11 кг, спина линейкой, полная амплитуда. Все 4 по 10 чисто.","a-triceps":"После тяжёлых отжиманий начинать с 5 кг, затем 6.","a-biceps":"Если связки справа ноют — пропуск, не сразу после тяжёлой тяги.","b-rdl":"15 кг каждая, нейтральная спина. Разминка со своим весом 12.","b-goblet":"15 кг, не 18. Пауза 1 сек внизу."}};
+window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"Понедельник и пятница","blurb":"Тяга + жим, затем изоляция рук. Порядок фиксированный.","exercises":[{"id":"a-pullups","number":1,"name":"Подтягивания с рюкзаком","shortName":"Подтягивания","targetSetCount":2,"targetReps":"6–10","restSec":150,"notes":"Разминка 3 повторения. Рабочих — максимум 1–2, не раздувать до пяти. Если пальцы ноют — пропуск. Негативы только в конце, если отказ.","unit":"reps"},{"id":"a-pushups","number":2,"name":"Отжимания с рюкзаком","shortName":"Отжимания","targetSetCount":3,"targetReps":"8–15","restSec":150,"notes":"Техника важнее веса. Потолок 15 кг, пока не будет 3×10–12 с ровной спиной. Не прыгать на 17,5 / 20. Снять видео спины, если сомневаешься.","unit":"reps"},{"id":"a-rows","number":3,"name":"Тяга гантелей в наклоне (на стульях)","shortName":"Тяга в наклоне","targetSetCount":4,"targetReps":"8–12","restSec":105,"notes":"Спина ровная линейкой, не округлять. Вес не увеличивать — сейчас 11 кг. Ниже опускать руку, полная амплитуда. Все 4 подхода чистые по 10.","unit":"reps"},{"id":"a-triceps","number":4,"name":"Трицепс разгибания из-за головы","shortName":"Трицепс из-за головы","targetSetCount":3,"targetReps":"10–12","restSec":75,"notes":"Полная параллель за головой. После тяжёлых отжиманий начинать с 5 кг, затем 6. Далеко от отжиманий — это нормально: преутомление уже есть, изоляция в конце.","unit":"reps"},{"id":"a-biceps","number":5,"name":"Бицепс гантелями (поочерёдно)","shortName":"Бицепс","targetSetCount":3,"targetReps":"10–12","restSec":75,"notes":"Фикс локоть, полное распрямление. 10 кг чисто. Если связки локтя или бицепса справа ноют — пропуск, не делать сразу после тяжёлой тяги.","unit":"reps"}]},{"kind":"B","title":"Низ + пресс","days":"Среда","blurb":"Задняя цепь, квадрицепс, кор, икры.","exercises":[{"id":"b-rdl","number":1,"name":"Румынская тяга с гантелями","shortName":"Румынская тяга","targetSetCount":3,"targetReps":"8–12","restSec":150,"notes":"Нейтральная спина обязательно. 15 кг каждая гантель. Разминка со своим весом 12 раз.","unit":"reps"},{"id":"b-goblet","number":2,"name":"Кубковый присед (с одной гантелью у груди)","shortName":"Кубковый присед","targetSetCount":3,"targetReps":"10–15","restSec":105,"notes":"15 кг, не 18. Медленный темп + пауза 1 сек внизу. 18 кг вернём, когда 15 × 12 × 3 будут лёгкими и с паузой.","unit":"reps"},{"id":"b-abs","number":3,"name":"Подъём на пресс с блином","shortName":"Пресс с блином","targetSetCount":3,"targetReps":"12–15","restSec":60,"notes":"Блин 10 кг держать перед собой. Сейчас рабочие 12. Цель — дойти до 15–20 без читинга.","unit":"reps"},{"id":"b-legs","number":4,"name":"Подъёмы ног лёжа (полная амплитуда)","shortName":"Подъёмы ног","targetSetCount":3,"targetReps":"20","restSec":60,"notes":"Ноги почти до пола, контроль. Вверху ещё выше поднимать таз. Без виса на турнике.","unit":"reps"},{"id":"b-plank","number":5,"name":"Планка (с рюкзаком или без)","shortName":"Планка","targetSetCount":1,"targetReps":"40–60 сек","restSec":60,"notes":"Можно чередовать обычную и боковую. После неё — икры.","unit":"time"},{"id":"b-calves","number":6,"name":"Подъём на носки стоя","shortName":"Икры","targetSetCount":3,"targetReps":"15","restSec":90,"notes":"Последнее в Б. Полная амплитуда, пауза вверху. Своим весом или с гантелями. 3×15.","unit":"reps"}]}]};
 </script>
 <script>
 (function () {
@@ -352,105 +392,496 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     });
   }
 
-  let memoryStore = {};
-  function saveToStorage(data) {
+  // Числа из полей ввода: запятая -> точка. Пусто остаётся пустым,
+  // мусор не превращается в 0 — иначе «не записал» станет «сделал с нулём».
+  function num(v) {
+    if (v === null || v === undefined) return "";
+    const s = String(v).trim().replace(",", ".");
+    if (s === "") return "";
+    const n = Number(s);
+    return isFinite(n) ? n : "";
+  }
+  function hasVal(v) { return v !== null && v !== undefined && String(v).trim() !== ""; }
+
+  // ───────────────────────────────────────────────────────────────────────
+  // ХРАНИЛИЩЕ
+  // Три состояния различаются строго и никогда не смешиваются:
+  //   empty      — ключа нет, это настоящий первый запуск, можно засевать;
+  //   ok         — прочитано;
+  //   broken     — данные на диске есть, но не разбираются. НИЧЕГО НЕ ПИШЕМ.
+  // Путаница между «пусто» и «не прочиталось» однажды стирает весь журнал.
+  // ───────────────────────────────────────────────────────────────────────
+  const SNAP_KEY = KEY + "-snapshots";
+  // kind: "unreadable" — запись на диске не разбирается;
+  //       "collapse"   — журнал внезапно обмелел, это сбой, а не намерение;
+  //       "conflict"   — вторая вкладка записала свою версию.
+  const storage = { canWrite: true, broken: false, raw: null, reason: "", kind: "" };
+
+  function probeStorage() {
     try {
+      localStorage.setItem("__baza_probe__", "1");
+      localStorage.removeItem("__baza_probe__");
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function readStore() {
+    let raw;
+    try { raw = localStorage.getItem(KEY); }
+    catch (e) { return { st: "broken", data: null, raw: null, why: "хранилище недоступно для чтения" }; }
+    if (raw === null || raw === "") return { st: "empty", data: null, raw: null, why: "" };
+    let parsed;
+    try { parsed = JSON.parse(raw); }
+    catch (e) { return { st: "broken", data: null, raw: raw, why: "запись повреждена и не разбирается" }; }
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.sessions)) {
+      return { st: "broken", data: null, raw: raw, why: "в записи нет списка тренировок" };
+    }
+    // Запись сделана более новой версией. Эта сборка не знает её полей и,
+    // сохранив поверх, молча их выбросит. Лучше ничего не трогать.
+    if (Number(parsed.schemaVersion) > SCHEMA) {
+      return { st: "newer", data: parsed, raw: raw,
+               why: "журнал записан версией приложения новее этой (устройство данных " +
+                    parsed.schemaVersion + ", эта сборка знает " + SCHEMA + ")" };
+    }
+    return { st: "ok", data: parsed, raw: raw, why: "" };
+  }
+
+  // Три рубежа перед записью — по образцу LEXX, где цена ошибки уже была заплачена.
+  // 1) чтение не удалось — не пишем вовсе;
+  // 2) число тренировок внезапно рухнуло — это сбой, а не намерение;
+  // 3) другая открытая копия записала позже нас — не затираем её.
+  let lastKnownCount = null;   // сколько тренировок было на последнем успешном чтении/записи
+  let bulkOk = false;          // поднят на время осознанного массового удаления
+  let myRev = 0;
+
+  function storedRev() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return 0;
+      const m = /"_rev"\s*:\s*(\d+)/.exec(raw);
+      return m ? Number(m[1]) : 0;
+    } catch (e) { return 0; }
+  }
+
+  function writeStore(data) {
+    if (storage.broken) return false;           // спасаем, а не добиваем
+    if (!storage.canWrite) return false;
+
+    const n = (data.sessions || []).length;
+    if (!bulkOk && lastKnownCount !== null && lastKnownCount >= 4 && n < Math.floor(lastKnownCount / 2)) {
+      storage.broken = true;
+      storage.kind = "collapse";
+      storage.reason = `тренировок было ${lastKnownCount}, стало ${n} — запись остановлена`;
+      renderBanner();
+      return false;
+    }
+
+    const disk = storedRev();
+    if (disk > myRev) {                          // другая вкладка записала позже
+      storage.broken = true;
+      storage.kind = "conflict";
+      storage.reason = "приложение открыто во второй вкладке и она записала свои данные";
+      renderBanner();
+      return false;
+    }
+
+    try {
+      data._rev = disk + 1;
       localStorage.setItem(KEY, JSON.stringify(data));
+      myRev = data._rev;
+      lastKnownCount = n;
       return true;
     } catch (e) {
-      memoryStore = data;
-      console.warn("localStorage недоступен, данные сохранены в памяти");
+      storage.canWrite = false;
+      storage.reason = "нет места или запись запрещена";
+      renderBanner();
       return false;
     }
   }
-  function loadFromStorage() {
+
+  // Кольцо из трёх снимков — страховка, если основная запись побьётся.
+  // Пустое состояние не снимаем никогда: пустым снимком можно только навредить.
+  function pushSnapshot(data, reason) {
+    if (!storage.canWrite || storage.broken) return;
+    if (!(data.sessions || []).length) return;
     try {
-      const raw = localStorage.getItem(KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        memoryStore = parsed;
-        return parsed;
-      }
-      return Object.keys(memoryStore).length ? memoryStore : null;
-    } catch (e) {
-      console.warn("Не удалось прочитать данные из localStorage, используется память");
-      return Object.keys(memoryStore).length ? memoryStore : null;
-    }
+      let arr = JSON.parse(localStorage.getItem(SNAP_KEY) || "[]");
+      if (!Array.isArray(arr)) arr = [];
+      const payload = JSON.stringify(data);
+      if (arr.length && arr[arr.length - 1].payload === payload) return;
+      arr.push({
+        at: new Date().toISOString(),
+        reason: reason || "auto",
+        sessions: data.sessions.length,
+        payload: payload
+      });
+      while (arr.length > 3) arr.shift();
+      localStorage.setItem(SNAP_KEY, JSON.stringify(arr));
+    } catch (e) { /* снимок не критичен */ }
   }
-  function getPersistedData() {
-    return loadFromStorage() || {};
+  function readSnapshots() {
+    try {
+      const a = JSON.parse(localStorage.getItem(SNAP_KEY) || "[]");
+      return Array.isArray(a) ? a : [];
+    } catch (e) { return []; }
   }
 
-  let saved = getPersistedData();
-  if (!saved || !Object.prototype.hasOwnProperty.call(saved, 'sessions')) {
-    saved = {
-      sessions: [],
-      programs: [],
-      cues: {},
-      theme: "auto",
-      restPresets: [60, 90, 150, 180],
-      soundOn: true,
-      chimeId: "default"
-    };
-  }
-  const isFirstRun = !saved._initialized;
-  if (isFirstRun) {
-    if (!saved.sessions || saved.sessions.length === 0) {
-      saved.sessions = DATA.sessions.map(s => {
-        const copy = JSON.parse(JSON.stringify(s));
-        copy.exercises.forEach(e => {
-          (e.sets || []).forEach(st => { if (!st.id) st.id = uid(); });
-        });
-        return copy;
+  // Версия устройства данных, которую понимает ЭТА сборка. Запись, сделанную
+  // более новой версией, трогать нельзя: она знает поля, которых здесь нет,
+  // и сохранение отсюда их молча потеряет.
+  const SCHEMA = 3;
+
+  const DEFAULTS = {
+    sessions: [], programs: [], exercises: [], cues: {},
+    theme: "auto", restPresets: [45, 120, 150, 180, 210],
+    soundOn: true, vibrateOn: true, chimeId: "bell",
+    lastExport: null, schemaVersion: SCHEMA
+  };
+
+  // В файле больше не лежит чужой журнал: раньше 26 КБ чьих-то тренировок
+  // ехали с приложением всегда и на первом запуске становились «вашими».
+  // Остался только шаблон программ — его видно и можно переделать.
+  function seedSessions() {
+    return (DATA.sessions || []).map(s => {
+      const copy = JSON.parse(JSON.stringify(s));
+      (copy.exercises || []).forEach(e => {
+        (e.sets || []).forEach(st => { if (!st.id) st.id = uid(); });
       });
-    }
-    if (!saved.programs || saved.programs.length === 0) {
-      saved.programs = JSON.parse(JSON.stringify(DATA.programs));
-    }
-    saved.cues = Object.assign({}, DATA.cues, saved.cues || {});
-    saved._initialized = true;
-    saveToStorage(saved);
-    saved = loadFromStorage() || saved;
+      return copy;
+    });
   }
+
+  storage.canWrite = probeStorage();
+  if (!storage.canWrite) storage.reason = "браузер не разрешает запись (приватный режим или нет места)";
+  const _read = readStore();
+  let saved = null;
+  if (_read.st === "ok") {
+    saved = _read.data;
+    myRev = Number(saved._rev) || 0;
+    lastKnownCount = (saved.sessions || []).length;
+  } else if (_read.st === "broken") {
+    storage.broken = true;
+    storage.kind = "unreadable";
+    storage.raw = _read.raw;
+    storage.reason = _read.why;
+  } else if (_read.st === "newer") {
+    storage.broken = true;
+    storage.kind = "newer";
+    storage.raw = _read.raw;
+    storage.reason = _read.why;
+  }
+
+  const isFirstRun = !saved && !storage.broken;
+  if (isFirstRun) {
+    saved = JSON.parse(JSON.stringify(DEFAULTS));
+    saved.sessions = seedSessions();
+    saved.programs = JSON.parse(JSON.stringify(DATA.programs || []));
+    saved.cues = Object.assign({}, DATA.cues || {});
+  }
+  if (!saved) saved = JSON.parse(JSON.stringify(DEFAULTS));
+
+  // ── Переносы схемы ──────────────────────────────────────────────────────
+  // Паузы по доказательствам, а не на глаз.
+  // 3 мин против 1 мин у тренированных дают больше и силы, и толщины мышц
+  // (PMID 26605807); при 50–90 % от максимума 3–5 мин позволяют сделать
+  // больше повторений в следующих подходах (PMID 19691365). Удлинение паузы
+  // не вредит, а укорочение стоит повторений — поэтому округляем вверх.
+  const EX_GROUPS = {
+    compound:  { label: "Базовое",      hint: "многосуставное: присед, тяга, жим, подтягивания", rest: 180 },
+    isolation: { label: "Изолированное", hint: "одна мышца: бицепс, трицепс, махи",               rest: 150 },
+    small:     { label: "Мелкое",        hint: "пресс, икры, предплечья, планка",                 rest: 90 }
+  };
+  const WARMUP_REST = 150;   // после разминочного подхода
+
+  function migrate(s) {
+    // Версию запоминаем ДО подстановки умолчаний: в умолчаниях лежит текущая
+    // версия схемы, и проверка «нужен ли перенос» срабатывала бы на саму себя.
+    const fromVersion = Number(s.schemaVersion) || 0;
+    for (const k in DEFAULTS) if (!(k in s)) s[k] = JSON.parse(JSON.stringify(DEFAULTS[k]));
+
+    // Запятая в весе («17,5») — для JS это не число. Чиним разово.
+    (s.sessions || []).forEach(sess => {
+      (sess.exercises || []).forEach(e => {
+        (e.sets || []).forEach(st => {
+          if (!st.id) st.id = uid();
+          ["weightKg", "reps"].forEach(f => {
+            if (!(f in st)) return;
+            if (!hasVal(st[f])) { st[f] = ""; return; }
+            const n = num(st[f]);
+            st[f] = n === "" ? "" : n;
+          });
+        });
+      });
+    });
+
+    // Каталог упражнений: собираем из всех программ, чтобы их можно было
+    // переиспользовать, а не заводить заново в каждой тренировке.
+    if (!Array.isArray(s.exercises)) s.exercises = [];
+    const have = new Set(s.exercises.map(e => e.id));
+    (s.programs || []).forEach(p => {
+      (p.exercises || []).forEach(e => {
+        if (have.has(e.id)) return;
+        have.add(e.id);
+        s.exercises.push({
+          id: e.id,
+          name: e.name || e.id,
+          shortName: e.shortName || e.name || e.id,
+          unit: e.unit === "time" ? "time" : "reps",
+          unilateral: !!e.unilateral,
+          restSec: e.restSec || 90,
+          notes: e.notes || ""
+        });
+      });
+    });
+    // Планка — упражнение на время, в старых данных это терялось.
+    const plank = s.exercises.find(e => e.id === "b-plank");
+    if (plank) plank.unit = "time";
+    // Поочерёдные упражнения односторонние.
+    ["a-biceps", "a-triceps"].forEach(id => {
+      const e = s.exercises.find(x => x.id === id);
+      if (e && e.unilateral === undefined) e.unilateral = false;
+    });
+
+    if (!Array.isArray(s.restPresets) || s.restPresets.length < 2) {
+      s.restPresets = DEFAULTS.restPresets.slice();
+    }
+    // Старые пресеты 1:00/1:30/2:30/3:00 не совпадали с реальными паузами.
+    if (JSON.stringify(s.restPresets) === JSON.stringify([60, 90, 150, 180])) {
+      s.restPresets = DEFAULTS.restPresets.slice();
+    }
+
+    // v3: паузы по группам упражнений. Прежние значения (присед 1:45,
+    // бицепс 1:15) были взяты неизвестно откуда и противоречат данным:
+    // короткая пауза отнимает повторения в следующих подходах.
+    if (fromVersion < 3) {
+      const known = {
+        "a-pullups": "compound", "a-pushups": "compound", "a-rows": "compound",
+        "b-rdl": "compound", "b-goblet": "compound",
+        "a-triceps": "isolation", "a-biceps": "isolation",
+        "b-abs": "small", "b-legs": "small", "b-plank": "small", "b-calves": "small"
+      };
+      (s.exercises || []).forEach(e => {
+        e.group = e.group || known[e.id] || guessGroup(e.name + " " + (e.shortName || ""));
+        e.restSec = EX_GROUPS[e.group].rest;
+      });
+      (s.programs || []).forEach(p => (p.exercises || []).forEach(pe => {
+        const meta = (s.exercises || []).find(x => x.id === pe.id);
+        if (meta) { pe.group = meta.group; pe.restSec = meta.restSec; }
+      }));
+    }
+
+    s.schemaVersion = SCHEMA;
+    return s;
+  }
+
+  const wasVersion = Number(saved.schemaVersion) || 0;
+
+  // Снимок ДО переноса схемы, и в отдельный ключ, который ничем не вытесняется.
+  // Обычное кольцо рассчитано на три последних снимка и за неделю работы
+  // затрётся; а это — последняя точка, где данные заведомо в прежнем виде.
+  if (!isFirstRun && !storage.broken && wasVersion < SCHEMA && (saved.sessions || []).length) {
+    try {
+      const key = KEY + "-before-v" + SCHEMA;
+      if (!localStorage.getItem(key)) {
+        localStorage.setItem(key, JSON.stringify({
+          at: new Date().toISOString(),
+          fromVersion: wasVersion,
+          sessions: (saved.sessions || []).length,
+          payload: JSON.stringify(saved)
+        }));
+      }
+    } catch (e) { /* не вышло — перенос делаем, но без этой страховки */ }
+    pushSnapshot(saved, "перед переносом со схемы " + wasVersion);
+  }
+
+  migrate(saved);
 
   const state = {
-    sessions: saved.sessions || [],
-    programs: saved.programs || [],
-    cues: saved.cues || {},
+    sessions: saved.sessions,
+    programs: saved.programs,
+    exercises: saved.exercises,
+    cues: saved.cues,
     theme: saved.theme || "auto",
-    restPresets: saved.restPresets || [60, 90, 150, 180],
+    restPresets: saved.restPresets,
     soundOn: saved.soundOn !== false,
-    chimeId: saved.chimeId || "default",
+    vibrateOn: saved.vibrateOn !== false,
+    chimeId: (saved.chimeId && saved.chimeId !== "default") ? saved.chimeId : "bell",
+    lastExport: saved.lastExport || null,
     cal: parseIso(today()),
     restUntil: 0,
     restFor: 0,
+    restExId: null,
+    restStarted: 0,
     openEx: null,
-    draftMin: "1",
-    draftSec: "30",
+    draftMin: "2",
+    draftSec: "00",
     editPresets: false,
     timerPanelOpen: false,
-    timerDisplayEl: null,
+    picker: null,
+    query: "",
+    editSets: false,
+    restSetId: null,
+    restDate: null,
   };
 
-  function persist() {
-    const data = {
+  function snapshotData() {
+    return {
       sessions: state.sessions,
       programs: state.programs,
+      exercises: state.exercises,
       cues: state.cues,
       theme: state.theme,
       restPresets: state.restPresets,
       soundOn: state.soundOn,
+      vibrateOn: state.vibrateOn,
       chimeId: state.chimeId,
+      lastExport: state.lastExport,
+      schemaVersion: SCHEMA,
       _initialized: true
     };
-    saveToStorage(data);
   }
+
+  // Запись откладывается на 400 мс, но обязательно сбрасывается, когда
+  // вкладку сворачивают или убивают — иначе последний подход не доедет.
+  let saveTimer = 0, saveCount = 0;
+  function persist(now) {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = 0; }
+    const doIt = () => {
+      saveTimer = 0;
+      const data = snapshotData();
+      writeStore(data);
+      if (++saveCount % 10 === 1) pushSnapshot(data, "auto");
+    };
+    if (now === true) doIt(); else saveTimer = setTimeout(doIt, 400);
+  }
+  // Опасные операции (удаление, импорт) объявляют себя сами: иначе второй
+  // рубеж примет осознанное удаление за сбой и заблокирует запись.
+  function withBulk(reason, fn) {
+    pushSnapshot(snapshotData(), reason);
+    bulkOk = true;
+    try { fn(); persist(true); }
+    finally { bulkOk = false; lastKnownCount = state.sessions.length; }
+  }
+  function flushSave() { if (saveTimer) persist(true); }
+  window.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushSave(); });
+  window.addEventListener("pagehide", flushSave);
+  window.addEventListener("blur", flushSave);
+
+  // Перенос схемы записывается сразу, иначе он повторяется при каждом запуске,
+  // а на диске остаются строки с запятыми, на которых любой подсчёт выпадет.
+  if (isFirstRun || wasVersion !== SCHEMA) persist(true);
 
   function programs() {
     return state.programs;
   }
   function prog(kind) { return programs().find(p => p.kind === kind); }
   function sessionByDate(date) { return state.sessions.find(s => s.date === date); }
+
+  // Буквы и цвет тренировки. Раньше были зашиты только А и Б — третья
+  // программа становилась невидимой в календаре.
+  const KIND_RU = { A:"А", B:"Б", C:"В", D:"Г", E:"Д", F:"Е", G:"Ж", H:"З" };
+  function kindLabel(k) { return KIND_RU[k] || String(k || "?"); }
+  function kindIndex(k) { return programs().findIndex(p => p.kind === k); }
+  function kindClass(k) { const i = kindIndex(k); return i >= 0 && i < 4 ? "k" + i : "kx"; }
+  function kindColor(k) {
+    return ["var(--ok)","var(--warn)","var(--acc3)","var(--acc4)"][kindIndex(k)] || "var(--muted-fg)";
+  }
+
+  // Упражнение ищем сперва в программах, потом в каталоге: упражнение,
+  // добавленное в день разово, ни в какой программе не числится.
+  function exMeta(id) {
+    for (const p of programs()) {
+      const e = (p.exercises || []).find(x => x.id === id);
+      if (e) return e;
+    }
+    return state.exercises.find(e => e.id === id) || null;
+  }
+  function exName(id) {
+    const e = exMeta(id);
+    return e ? (e.shortName || e.name || id) : id;
+  }
+  function exIsTime(id) { const e = exMeta(id); return !!e && e.unit === "time"; }
+  function exIsUni(id) { const e = exMeta(id); return !!e && !!e.unilateral; }
+
+  function exGroup(id) {
+    const e = exMeta(id);
+    return (e && EX_GROUPS[e.group]) ? e.group : "isolation";
+  }
+  function exRest(id, setKind) {
+    if (setKind === "warmup") return WARMUP_REST;
+    const e = exMeta(id);
+    if (e && e.restSec) return e.restSec;
+    return EX_GROUPS[exGroup(id)].rest;
+  }
+  // Для старых упражнений без пометки — по названию.
+  function guessGroup(name) {
+    const n = String(name || "").toLowerCase();
+    if (/пресс|планк|икр|голен|предплеч|скручив|подъёмы ног|подъемы ног|вакуум/.test(n)) return "small";
+    if (/присед|тяга|жим|подтягив|отжиман|выпад|становая|швунг|рывок|толчок|отжим/.test(n)) return "compound";
+    return "isolation";
+  }
+
+  function setFilled(st) {
+    return hasVal(st.reps) || hasVal(st.reps2) || hasVal(st.weightKg) || hasVal(st.sec);
+  }
+  function sessionStats(s) {
+    let sets = 0, done = 0, volume = 0, exDone = 0, exTotal = 0;
+    (s.exercises || []).forEach(e => {
+      if (e.skipped) { exTotal++; exDone++; return; }  // осознанный пропуск — это решение, а не долг
+      exTotal++;
+      let any = false;
+      (e.sets || []).forEach(st => {
+        if (!setFilled(st)) return;
+        sets++; any = true;
+        if (st.done) done++;
+        const w = num(st.weightKg), r = num(st.reps), r2 = num(st.reps2);
+        if (w !== "" && w > 0) {
+          if (r !== "") volume += w * r;
+          if (r2 !== "") volume += w * r2;
+        }
+      });
+      if (any) exDone++;
+    });
+    return { sets, done, volume, exDone, exTotal };
+  }
+  function sessionStatus(s) {
+    if (s.closed) return "complete";     // день прошёл и закрыт — доделывать нечего
+    const t = sessionStats(s);
+    if (t.exDone === 0) return "open";
+    return t.exDone >= t.exTotal ? "complete" : "partial";
+  }
+
+  // Пустые заготовки подходов убираем, а упражнение, в котором не записано
+  // ничего, честно помечаем «не делал»: иначе через полгода не отличить
+  // пропуск от лени записать.
+  function closeSession(sess) {
+    (sess.exercises || []).forEach(e => {
+      const filled = (e.sets || []).filter(setFilled);
+      if (filled.length) e.sets = filled;
+      else if (!e.skipped) { e.skipped = true; e.skipReason = "не делал"; e.sets = []; }
+    });
+    sess.closed = true;
+  }
+
+  // Прошедшие дни закрываются сами при запуске: день кончился — тренировка
+  // кончилась вместе с ним. День, который владелец сознательно открыл заново,
+  // не трогаем.
+  function closePastDays() {
+    const t = today();
+    const todo = state.sessions.filter(s => s.date && s.date < t && !s.closed && !s.reopened);
+    if (!todo.length) return 0;
+    if (todo.length >= 3) pushSnapshot(snapshotData(), "перед закрытием старых дней");
+    todo.forEach(closeSession);
+    persist(true);
+    return todo.length;
+  }
+  function fmtNum(n) {
+    if (n === "" || n === null || n === undefined) return "";
+    return String(Math.round(n * 100) / 100).replace(".", ",");
+  }
+  function daysAgo(dateStr) {
+    return Math.round((parseIso(today()) - parseIso(dateStr)) / 86400000);
+  }
 
   function applyTheme() {
     let m = state.theme;
@@ -472,89 +903,111 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     if (parts[0] === "program") return { name: "program" };
     if (parts[0] === "settings") return { name: "settings" };
     if (parts[0] === "notes") return { name: "notes" };
+    if (parts[0] === "ex" && parts[1]) return { name: "ex", id: decodeURIComponent(parts[1]) };
     return { name: "home" };
   }
 
-  function suggestReps(exerciseId) {
-    const sorted = [...state.sessions].sort((a, b) => b.date.localeCompare(a.date));
-    for (const session of sorted) {
-      const log = session.exercises.find(e => e.exerciseId === exerciseId);
-      if (!log || !log.sets || log.sets.length === 0) continue;
-      const workSets = log.sets.filter(st =>
-        st.done && (st.kind === "work" || st.kind === "backoff") && !isNaN(Number(st.reps)) && Number(st.reps) > 0
-      );
-      if (workSets.length === 0) continue;
-      const total = workSets.reduce((sum, st) => sum + Number(st.reps), 0);
-      const avg = Math.round(total / workSets.length);
-      let min = Math.max(1, avg - 2);
-      let max = Math.min(30, avg + 2);
-      if (min > max) min = max;
-      return `${min}–${max}`;
+  // «Прошлый раз» — ближайшая ПРЕДЫДУЩАЯ тренировка с этим упражнением.
+  // Старый suggestReps брал самую свежую сессию по всему журналу и на
+  // прошедшем дне показывал числа из будущего, подменяя собой план программы.
+  function prevLog(exerciseId, beforeDate) {
+    const list = state.sessions
+      .filter(s => !beforeDate || s.date < beforeDate)
+      .sort((a, b) => b.date.localeCompare(a.date));
+    for (const s of list) {
+      const log = (s.exercises || []).find(e => e.exerciseId === exerciseId);
+      if (!log || log.skipped) continue;
+      const filled = (log.sets || []).filter(setFilled);
+      if (filled.length) return { date: s.date, sets: filled };
     }
     return null;
   }
+  function fmtSet(st, isTime) {
+    if (isTime) return hasVal(st.sec) ? fmtNum(num(st.sec)) + " с" : "—";
+    const w = num(st.weightKg), r = num(st.reps), r2 = num(st.reps2);
+    const reps = hasVal(st.reps2) ? fmtNum(r) + "/" + fmtNum(r2) : (r === "" ? "—" : fmtNum(r));
+    return (w !== "" && w > 0 ? fmtNum(w) + "×" : "") + reps;
+  }
+  function prevHint(exerciseId, beforeDate) {
+    const p = prevLog(exerciseId, beforeDate);
+    if (!p) return null;
+    const isTime = exIsTime(exerciseId);
+    const work = p.sets.filter(st => st.kind !== "warmup");
+    const use = work.length ? work : p.sets;
+    return { date: p.date, text: use.map(st => fmtSet(st, isTime)).join("  ") };
+  }
+  function bestSet(exerciseId) {
+    let best = null;
+    const isTime = exIsTime(exerciseId);
+    state.sessions.forEach(s => {
+      (s.exercises || []).forEach(e => {
+        if (e.exerciseId !== exerciseId) return;
+        (e.sets || []).forEach(st => {
+          if (st.kind === "warmup" || !setFilled(st)) return;
+          const w = num(st.weightKg) || 0, r = num(st.reps) || 0;
+          const score = isTime ? (num(st.sec) || 0) : (w > 0 ? w * 1000 + r : r);
+          if (!best || score > best.score) best = { score: score, st: st, date: s.date };
+        });
+      });
+    });
+    return best;
+  }
 
+  const SET_KINDS = [
+    ["warmup",  "разм.",  "разминочный"],
+    ["work",    "",       "рабочий"],
+    ["backoff", "отк.",   "откатный"],
+    ["drop",    "доб.",   "добивка"],
+    ["negative","нег.",   "негатив"]
+  ];
+  function kindShort(k) { const f = SET_KINDS.find(x => x[0] === k); return f ? f[1] : ""; }
+
+  function newSet(k) {
+    return { id: uid(), kind: k || "work", reps: "", reps2: "", weightKg: "", sec: "", rpe: "", restSec: "", done: false };
+  }
+  function newLog(exerciseId, count) {
+    return {
+      exerciseId: exerciseId,
+      skipped: false,
+      note: "",
+      nextCue: "",
+      sets: [newSet("warmup")].concat(Array.from({ length: count || 3 }, () => newSet("work")))
+    };
+  }
   function emptyLogs(kind) {
     const p = prog(kind);
     if (!p) return [];
-    return p.exercises.map(e => ({
-      exerciseId: e.id,
-      skipped: false,
-      note: "",
-      nextCue: state.cues[e.id] || "",
-      sets: [
-        { id: uid(), kind: "warmup", reps: "", weightKg: "", done: false },
-        ...Array.from({ length: e.targetSetCount || 3 }, () => ({
-          id: uid(), kind: "work", reps: "", weightKg: "", done: false
-        }))
-      ]
-    }));
+    return p.exercises.map(e => newLog(e.id, e.targetSetCount || 3));
   }
 
   function startSession(date, kind) {
     if (sessionByDate(date)) return;
-    const lastSimilar = state.sessions
-      .filter(s => s.kind === kind && s.date !== date)
-      .sort((a, b) => b.date.localeCompare(a.date))[0];
-
-    const newExercises = emptyLogs(kind);
-
-    if (lastSimilar) {
-      newExercises.forEach(ex => {
-        const prevEx = lastSimilar.exercises.find(e => e.exerciseId === ex.exerciseId);
-        if (prevEx && prevEx.nextCue) {
-          ex.nextCue = prevEx.nextCue;
-        }
-      });
-    }
-
+    // Пометку «в след. раз» с прошлой тренировки больше не копируем в новую:
+    // именно это копирование плодило по две версии одной заметки, которые
+    // потом расходились. Теперь прошлая пометка просто показывается рядом.
     state.sessions.push({
       id: uid(),
-      date,
-      kind,
-      status: "open",
+      date: date,
+      kind: kind,
+      startedAt: date === today() ? Date.now() : null,
       notes: "",
-      exercises: newExercises
+      exercises: emptyLogs(kind)
     });
-    persist();
+    lastKnownCount = state.sessions.length;
+    persist(true);
     render();
   }
 
-  function importJournal() {
-    const have = new Set(state.sessions.map(s => s.date));
-    let n = 0;
-    DATA.sessions.forEach(s => {
-      if (have.has(s.date)) return;
-      const copy = JSON.parse(JSON.stringify(s));
-      copy.exercises.forEach(e => {
-        (e.sets || []).forEach(st => { if (!st.id) st.id = uid(); });
-      });
-      state.sessions.push(copy);
-      n++;
-    });
-    state.cues = Object.assign({}, DATA.cues, state.cues);
-    persist();
-    return n;
+  // Пометка с прошлого раза — читается из журнала, не дублируется в новый день.
+  function carriedCue(exerciseId, beforeDate) {
+    const list = state.sessions
+      .filter(s => !beforeDate || s.date < beforeDate)
+      .sort((a, b) => b.date.localeCompare(a.date));
+    for (const s of list) {
+      const log = (s.exercises || []).find(e => e.exerciseId === exerciseId);
+      if (log && log.nextCue) return { date: s.date, text: log.nextCue };
+    }
+    return null;
   }
 
   // AUDIO
@@ -565,75 +1018,174 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     if (!actx) actx = new C();
     if (actx.state === "suspended") actx.resume();
   }
-  function tone(f, t, d, g, type) {
+  // attack — время нарастания. У прежнего сигнала оно было 18 мс на меандре,
+  // отчего и получалась пищалка будильника. Мягкая атака и синус звучат как
+  // колокольчик, а не как тревога.
+  function tone(f, t, d, g, type, attack) {
     if (!actx) return;
     const o = actx.createOscillator(), gn = actx.createGain();
-    o.type = type || "square";
+    o.type = type || "sine";
     o.frequency.value = f;
+    const a = attack === undefined ? 0.018 : attack;
     gn.gain.setValueAtTime(0.0001, t);
-    gn.gain.exponentialRampToValueAtTime(Math.max(0.001, g), t + 0.018);
+    gn.gain.exponentialRampToValueAtTime(Math.max(0.001, g), t + a);
     gn.gain.exponentialRampToValueAtTime(0.0001, t + d);
     o.connect(gn);
     gn.connect(actx.destination);
     o.start(t);
-    o.stop(t + d + 0.03);
+    o.stop(t + d + 0.05);
     o.onended = () => {
       const idx = live.indexOf(o);
       if (idx > -1) live.splice(idx, 1);
     };
     live.push(o);
   }
+
+  // До, ми, соль, до — мажорное трезвучие. Ноты в герцах.
+  const C5 = 523.25, E5 = 659.25, G5 = 783.99, C6 = 1046.5, G4 = 392.0, C4 = 261.63;
+
+  const CHIMES = {
+    bell: {
+      label: "Колокольчик",
+      hint: "мягкий, негромкий",
+      play: function (t) {
+        [C5, E5, G5].forEach((f, i) => {
+          const at = t + i * 0.17;
+          tone(f, at, 2.0, 0.26, "sine", 0.05);
+          tone(f * 2, at, 1.1, 0.08, "sine", 0.05);
+          tone(f * 3.01, at, 0.6, 0.03, "triangle", 0.04);
+        });
+        tone(C4, t, 2.4, 0.10, "sine", 0.08);
+        return 2.6;
+      }
+    },
+    climb: {
+      label: "Подъём",
+      hint: "бодрее, ведёт вверх",
+      play: function (t) {
+        [G4, C5, E5, G5].forEach((f, i) => {
+          const at = t + i * 0.14;
+          tone(f, at, 0.85, 0.22, "triangle", 0.03);
+          tone(f * 2, at, 0.45, 0.06, "sine", 0.03);
+        });
+        tone(C6, t + 0.62, 1.7, 0.24, "sine", 0.04);
+        tone(C6 * 1.5, t + 0.62, 1.1, 0.07, "sine", 0.05);
+        tone(C4, t + 0.62, 1.9, 0.09, "sine", 0.08);
+        return 2.4;
+      }
+    },
+    beep: {
+      label: "Резкий",
+      hint: "как было: не пропустишь",
+      play: function (t) {
+        for (let i = 0; i < 10; i++) {
+          const at = t + i * 0.22;
+          tone(880, at, 0.08, 0.45, "square", 0.012);
+          tone(1320, at + 0.04, 0.06, 0.18, "sawtooth", 0.012);
+        }
+        return 2.4;
+      }
+    }
+  };
+  function chime() { return CHIMES[state.chimeId] || CHIMES.bell; }
+
   function playAlarm() {
-    if (!actx) {
-      console.warn('AudioContext не создан');
-      return 0;
-    }
+    if (!actx) return 0;
+    return chime().play(actx.currentTime + 0.02);
+  }
+  // Короткий сигнал за 10 секунд до конца — чтобы конец паузы не был внезапным.
+  function playWarn() {
+    unlock();
+    if (!actx) return;
     const t = actx.currentTime + 0.02;
-    const G = 0.5;
-    for (let i = 0; i < 20; i++) {
-      const at = t + i * 0.22;
-      tone(880, at, 0.08, G, "square");
-      tone(1320, at + 0.04, 0.06, 0.2, "sawtooth");
-    }
-    tone(1760, t + 4.4, 0.15, G, "sawtooth");
-    return 4.6;
+    tone(G5, t, 0.5, 0.12, "sine", 0.05);
+    buzz([40, 60, 40]);
+  }
+  function previewChime(id) {
+    unlock();
+    stopChime();
+    const prev = state.chimeId;
+    state.chimeId = id;
+    if (actx) chime().play(actx.currentTime + 0.02);
+    state.chimeId = prev;
+  }
+  function buzz(pattern) {
+    if (!state.vibrateOn) return;
+    try { navigator.vibrate && navigator.vibrate(pattern); } catch (e) {}
   }
   function stopChime() {
     looping = false;
     if (loopH) { clearTimeout(loopH); loopH = 0; }
     live.splice(0).forEach(o => { try { o.stop(); } catch(e) {} });
+    try { navigator.vibrate && navigator.vibrate(0); } catch (e) {}
   }
-  function startChime(loop) {
+  // Сигнал звучит ограниченное число раз и замолкает сам.
+  // Телефон, орущий в зале до нажатия кнопки, хуже пропущенного подхода.
+  const ALARM_CYCLES = 3;
+  function startChime() {
     unlock();
-    if (!actx) {
-      console.warn('Не удалось создать AudioContext');
-      return;
-    }
     stopChime();
-    looping = !!loop;
+    looping = true;
+    let left = ALARM_CYCLES;
     const once = () => {
-      if (loop && !looping) return;
-      const len = playAlarm();
-      if (looping && len > 0) {
-        loopH = setTimeout(once, Math.round(len*1000)+180);
-      }
+      if (!looping) return;
+      const len = state.soundOn ? playAlarm() : 0;
+      buzz([280, 90, 520, 140, 700]);
+      if (--left > 0) loopH = setTimeout(once, Math.round((len || 1.8) * 1000) + 180);
+      else looping = false;
     };
     once();
-    try { navigator.vibrate && navigator.vibrate([280,90,520,140,700]); } catch(e) {}
   }
-  function startRest(sec) {
+
+  function startRest(sec, exId) {
     unlock();
     stopChime();
+    rang = false;
+    warned = false;
     state.restFor = Math.max(5, Math.min(1800, Math.round(sec)));
     state.restUntil = Date.now() + state.restFor * 1000;
+    state.restStarted = Date.now();
+    state.restExId = exId || null;
+    saveRest();
     renderTimer();
   }
   function skipRest() {
     stopChime();
+    closeRest();
     state.restUntil = 0;
     state.restFor = 0;
-    state.timerDisplayEl = null;
+    state.restExId = null;
+    rang = false;
+    warned = false;
+    saveRest();
     renderTimer();
+  }
+  // Отдых переживает перезагрузку: Safari выгружает вкладку между подходами
+  // постоянно, и терять при этом паузу — значит не иметь таймера вовсе.
+  const REST_KEY = KEY + "-rest";
+  function saveRest() {
+    try {
+      if (state.restUntil) {
+        localStorage.setItem(REST_KEY, JSON.stringify({
+          until: state.restUntil, forSec: state.restFor,
+          started: state.restStarted, exId: state.restExId,
+          setId: state.restSetId, date: state.restDate
+        }));
+      } else localStorage.removeItem(REST_KEY);
+    } catch (e) {}
+  }
+  function loadRest() {
+    try {
+      const r = JSON.parse(localStorage.getItem(REST_KEY) || "null");
+      if (!r || !r.until) return;
+      if (r.until - Date.now() < -120000) { localStorage.removeItem(REST_KEY); return; }
+      state.restUntil = r.until;
+      state.restFor = r.forSec || 0;
+      state.restStarted = r.started || 0;
+      state.restExId = r.exId || null;
+      state.restSetId = r.setId || null;
+      state.restDate = r.date || null;
+    } catch (e) {}
   }
 
   // VIEWS
@@ -649,107 +1201,205 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
       let classes = "day";
       if (date === today()) classes += " on";
       if (s) {
-        if (s.kind === "A") classes += " has-a";
-        else if (s.kind === "B") classes += " has-b";
+        classes += " " + kindClass(s.kind);
+        if (sessionStatus(s) !== "complete") classes += " part";
       }
-      const mark = s ? (s.kind === "A" ? "А" : s.kind === "B" ? "Б" : s.kind) : "";
+      const mark = s ? kindLabel(s.kind) : "";
       cells.push(`<button class="${classes}" data-go="#/day/${date}"><span>${i}</span>${mark?`<span class="mark">${esc(mark)}</span>`:""}</button>`);
     }
     const empty = state.sessions.length === 0;
+    const curMonth = iso(d).slice(0, 7);
+    const monthSessions = state.sessions.filter(s => s.date.slice(0, 7) === curMonth);
+    const isThisMonth = curMonth === today().slice(0, 7);
+
+    const todaySess = sessionByDate(today());
+    const hero = todaySess
+      ? `<button class="btn full" data-go="#/day/${today()}">Продолжить ${esc(kindLabel(todaySess.kind))} · ${esc((prog(todaySess.kind) || {}).title || "")}</button>`
+      : `<button class="btn full" data-go="#/train">Начать тренировку</button>`;
+
+    // Какая программа давно не делалась — иначе это замечаешь, только
+    // пролистав календарь руками. У низа тела так выпало три месяца.
+    const stale = programs().map(p => {
+      const last = state.sessions.filter(s => s.kind === p.kind).sort((a, b) => b.date.localeCompare(a.date))[0];
+      return { p: p, days: last ? daysAgo(last.date) : null };
+    }).filter(x => x.days === null || x.days >= 14);
+
     return `
       <header><a class="logo" href="#/">БАЗА</a><a class="ico" href="#/settings" aria-label="Настройки">⚙</a></header>
       <h1>Календарь</h1>
-      <div class="row" style="justify-content:space-between;margin-bottom:8px">
-        <button class="btn ghost" data-act="prev-m">←</button>
+      ${hero}
+      <div class="row" style="justify-content:space-between;margin:16px 0 8px">
+        <button class="btn ghost" data-act="prev-m" aria-label="Предыдущий месяц">←</button>
         <strong>${MONTHS[d.getMonth()]} ${d.getFullYear()}</strong>
-        <button class="btn ghost" data-act="next-m">→</button>
+        <button class="btn ghost" data-act="next-m" aria-label="Следующий месяц">→</button>
       </div>
       <div class="cal">${WD.map(w=>`<b>${w}</b>`).join("")}${cells.join("")}</div>
+      ${!isThisMonth ? `<button class="btn ghost full" data-act="this-month" style="margin-top:8px">Сегодня</button>` : ""}
       <div class="legend">
-        <div class="legend-item"><span class="legend-color"></span> Тренировка А</div>
-        <div class="legend-item"><span class="legend-color warn"></span> Тренировка Б</div>
+        ${programs().map(p => `<div class="legend-item"><span class="legend-color" style="background:${kindColor(p.kind)}"></span> ${esc(kindLabel(p.kind))} · ${esc(p.title)}</div>`).join("")}
+        <div class="legend-item"><span class="legend-color" style="background:var(--muted-fg);opacity:.35"></span> точка — не доделана</div>
       </div>
       <p class="muted" style="margin-top:16px">${empty
-        ? "Пока пустой. Нажми день — или загрузи старый журнал в настройках."
-        : "Нажми день, чтобы открыть или записать тренировку."}</p>
+        ? "Журнал пуст. Нажми «Начать тренировку» или заведи свою на вкладке «Программа»."
+        : `${MONTHS[d.getMonth()]}: тренировок ${monthSessions.length}.`}</p>
+      ${empty ? `<div class="card">
+        <p class="muted" style="margin:0 0 10px">Если журнал был и пропал — скорее всего приложение открыто
+        с другого адреса: браузер считает это другим сайтом и хранит данные отдельно.
+        Старые записи никуда не делись, они остались у прежнего адреса.</p>
+        <button class="btn ghost full" data-act="import-file">Загрузить журнал из файла</button>
+      </div>` : ""}
+      ${stale.map(x => `<p class="muted">${esc(kindLabel(x.p.kind))} · ${esc(x.p.title)} — ${x.days === null ? "ни разу" : "последний раз " + x.days + " дн. назад"}.</p>`).join("")}
     `;
   }
 
   function dayView(date) {
     const s = sessionByDate(date);
     const dt = parseIso(date);
-    const title = dt.toLocaleDateString("ru-RU", { day:"numeric", month:"long", year:"numeric", weekday:"long" });
+    // Заголовок дня нарочно компактный: на экране в зале место нужно подходам,
+    // а не дате в две строки кеглем 36.
+    const title = dt.toLocaleDateString("ru-RU", { day:"numeric", month:"long", weekday:"short" });
+    const head = `
+      <header><a class="logo" href="#/">БАЗА</a><a class="ico" href="#/settings" aria-label="Настройки">⚙</a></header>
+      <p class="muted"><a href="#/" style="color:inherit">← Календарь</a></p>
+      <h1 class="day-title">${esc(title)}</h1>`;
+
     if (!s) {
-      return `
-        <header><a class="logo" href="#/">БАЗА</a><a class="ico" href="#/settings">⚙</a></header>
-        <p class="muted"><a href="#/" style="color:inherit">← Календарь</a></p>
-        <h1>${esc(title)}</h1>
-        <p class="muted">Выбери тренировку.</p>
-        <div class="grid">${programs().map(p => `
-          <button class="btn ghost" style="text-align:left;padding:12px" data-start="${p.kind}">
-            <div><strong>${p.kind==="A"?"А":p.kind==="B"?"Б":p.kind} · ${esc(p.title)}</strong></div>
-            <div class="muted">${esc(p.exercises.map(e=>e.shortName||e.name).join(" → "))}</div>
-          </button>`).join("")}</div>
+      if (!programs().length) {
+        return head + `
+          <div class="card">
+            <p>Тренировок пока нет.</p>
+            <p class="muted">Заведите свою на вкладке «Программа» — набор упражнений, порядок и паузы.</p>
+          </div>
+          <button class="btn full" data-go="#/program" style="margin-top:12px">К программам</button>`;
+      }
+      return head + `
+        <p class="muted">Что сегодня?</p>
+        <div class="grid">${programs().map(p => {
+          const last = state.sessions.filter(x => x.kind === p.kind).sort((a,b)=>b.date.localeCompare(a.date))[0];
+          const ago = last ? daysAgo(last.date) : null;
+          return `
+          <button class="btn ghost" style="text-align:left;padding:12px" data-start="${esc(p.kind)}">
+            <div class="row" style="justify-content:space-between">
+              <strong>${esc(kindLabel(p.kind))} · ${esc(p.title)}</strong>
+              <span class="muted">${ago === null ? "ни разу" : ago === 0 ? "сегодня" : ago + " дн. назад"}</span>
+            </div>
+            <div class="muted">${esc(p.days || "")}${p.days ? " · " : ""}${esc(p.exercises.map(e=>e.shortName||e.name).join(" → "))}</div>
+          </button>`;
+        }).join("")}</div>
+        <button class="btn ghost full" data-act="free-day" style="margin-top:12px">Свободная тренировка</button>
       `;
     }
+
     const p = prog(s.kind);
-    const byId = Object.fromEntries((p?p.exercises:[]).map(e => [e.id, e]));
-    return `
-      <header><a class="logo" href="#/">БАЗА</a><a class="ico" href="#/settings">⚙</a></header>
-      <p class="muted"><a href="#/" style="color:inherit">← Календарь</a></p>
-      <h1>${esc(title)}</h1>
-      <p><span class="kind">${s.kind==="A"?"А · верх":s.kind==="B"?"Б · низ":esc(s.kind)}</span></p>
-      ${s.exercises.map(log => {
-        const e = byId[log.exerciseId] || { name: log.exerciseId, shortName: log.exerciseId, notes: "", targetReps: "" };
-        const open = state.openEx === log.exerciseId;
-        const dynamicReps = suggestReps(log.exerciseId) || e.targetReps || "";
-        return `<div class="card ex">
-          <button class="row" style="width:100%;border:0;background:transparent;text-align:left;min-height:44px" data-toggle="${log.exerciseId}">
-            <div style="flex:1">
-              <h3>${esc(e.shortName || e.name)}</h3>
-              <div class="muted">${esc(dynamicReps)} ${log.skipped ? "· пропуск" : ""}</div>
-            </div>
-            <span class="muted">${open ? "▴" : "▾"}</span>
-          </button>
-          ${open ? `
-            <p class="muted">${esc(e.notes||"")}</p>
-            ${log.nextCue ? `<p class="muted">В след раз: ${esc(log.nextCue)}</p>` : ""}
-            <div class="sets">
-              ${(() => {
-                let workIndex = 0;
-                return log.sets.map(st => {
-                  let label;
-                  if (st.kind === "warmup") {
-                    label = "разм.";
-                  } else {
-                    label = workIndex + 1;
-                    workIndex++;
-                  }
-                  return `
-                    <div class="set">
-                      <span class="muted">${label}</span>
-                      <input inputmode="decimal" data-set="${log.exerciseId}:${st.id}:weightKg" placeholder="кг" value="${st.weightKg ?? ""}" />
-                      <input inputmode="numeric" data-set="${log.exerciseId}:${st.id}:reps" placeholder="раз" value="${st.reps ?? ""}" />
-                      <button class="check ${st.done?"on":""}" data-done="${log.exerciseId}:${st.id}">${st.done?"✓":""}</button>
-                      <button class="del" data-del="${log.exerciseId}:${st.id}" aria-label="Убрать подход">×</button>
-                    </div>`;
-                }).join("");
-              })()}
-            </div>
-            <div class="row" style="margin-top:8px">
-              <button class="btn ghost" data-add="${log.exerciseId}">+ подход</button>
-              <button class="btn ghost" data-skip="${log.exerciseId}">${log.skipped?"Вернуть":"Пропуск"}</button>
-            </div>
-            <textarea class="note" data-cue="${log.exerciseId}" placeholder="Пометка на следующую тренировку">${esc(log.nextCue||"")}</textarea>
-          ` : ""}
-        </div>`;
-      }).join("")}
-      <textarea class="note" data-sess-note placeholder="Заметка на день">${esc(s.notes||"")}</textarea>
+    const t = sessionStats(s);
+    const dur = s.startedAt && s.endedAt ? Math.round((s.endedAt - s.startedAt) / 60000) : null;
+
+    return head + `
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <span class="kind" style="background:color-mix(in oklab, ${kindColor(s.kind)} 25%, var(--muted))">${esc(kindLabel(s.kind))} · ${esc(p ? p.title : "своя")}</span>
+        <span class="muted">${t.exDone} / ${t.exTotal}${t.volume ? " · " + fmtNum(Math.round(t.volume)) + " кг" : ""}${dur !== null ? " · " + dur + " мин" : ""}</span>
+      </div>
+      ${s.exercises.map(log => exerciseCard(s, log, date)).join("")}
+      <button class="btn ghost full" data-act="add-ex" style="margin-top:4px">+ Упражнение</button>
+      <h2>Заметка на день</h2>
+      <textarea class="note" data-sess-note placeholder="Как прошло, что менять">${esc(s.notes||"")}</textarea>
       <div class="row" style="margin-top:12px">
-        <button class="btn full" data-act="save-day">Сохранить день</button>
-        <button class="btn ghost" data-act="delete-session" style="color:var(--warn)">Удалить</button>
+        ${(s.closed || s.endedAt)
+          ? `<button class="btn ghost full" data-act="reopen-day">Тренировка закончена${dur !== null ? " · " + dur + " мин" : ""} · дописать</button>`
+          : `<button class="btn full" data-act="finish-day">Закончить тренировку</button>`}
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn ghost full" data-act="delete-session" style="color:var(--danger)">Удалить день</button>
       </div>
     `;
+  }
+
+  function exerciseCard(s, log, date) {
+    const id = log.exerciseId;
+    const e = exMeta(id) || { name: id, shortName: id, notes: "", targetReps: "", targetSetCount: 3 };
+    const open = state.openEx === id;
+    const isTime = exIsTime(id);
+    const uni = exIsUni(id);
+    const prev = prevHint(id, date);
+    const cue = carriedCue(id, date);
+    const filled = (log.sets || []).filter(setFilled);
+    const doneN = filled.filter(x => x.done).length;
+
+    const plan = e.targetSetCount && e.targetReps
+      ? `${e.targetSetCount} × ${esc(String(e.targetReps))} · отдых ${fmtRest(exRest(id, "work"))}` +
+        (exIsTime(id) || exRest(id, "work") === WARMUP_REST ? "" : ", после разминки " + fmtRest(WARMUP_REST))
+      : "";
+
+    const sub = log.skipped
+      ? esc(log.skipReason || "не делал")
+      : (filled.length ? `${doneN} / ${filled.length} подходов` : plan || "—");
+
+    if (!open) {
+      return `<div class="card ex">
+        <button class="ex-head" data-toggle="${esc(id)}">
+          <div style="flex:1">
+            <h3>${esc(e.shortName || e.name)}</h3>
+            <div class="muted">${sub}</div>
+          </div>
+          <span class="muted">▾</span>
+        </button>
+      </div>`;
+    }
+
+    // Прошлые значения подставляются подсказкой прямо в поля: так делают
+    // Hevy и Strong, и это дешевле любой отдельной строки — нуль лишней высоты.
+    const prevSets = prev ? (prevLog(id, date).sets.filter(x => x.kind !== "warmup")) : [];
+    let workIdx = 0;
+    const rows = log.sets.map(st => {
+      const isWarm = st.kind === "warmup";
+      const n = isWarm ? kindShort("warmup") : (kindShort(st.kind) || String(++workIdx));
+      const ref = isWarm ? null : prevSets[workIdx - 1];
+      const ph = (f) => ref && hasVal(ref[f]) ? fmtNum(num(ref[f])) : (f === "weightKg" ? "кг" : f === "sec" ? "сек" : "раз");
+      const cell = (f, label) =>
+        `<input inputmode="${f === "weightKg" ? "decimal" : "numeric"}" aria-label="${label}"
+           data-set="${esc(id)}:${st.id}:${f}" placeholder="${esc(ph(f))}" value="${esc(st[f] ?? "")}" />`;
+      const body = isTime
+        ? cell("sec", "Секунды")
+        : cell("weightKg", "Вес") + (uni ? cell("reps", "Левая") + cell("reps2", "Правая") : cell("reps", "Повторы"));
+      return `
+        <div class="set ${isTime ? "t" : uni ? "u" : ""}">
+          <button class="skind" data-kind="${esc(id)}:${st.id}" title="Тип подхода">${esc(String(n))}</button>
+          ${body}
+          <button class="rpe ${st.rpe ? "on" : ""}" data-rpe="${esc(id)}:${st.id}" title="Насколько тяжело">${st.rpe || "·"}</button>
+          <button class="check ${st.done?"on":""}" data-done="${esc(id)}:${st.id}" aria-label="Подход сделан">${st.done?"✓":""}</button>
+          ${state.editSets ? `<button class="del" data-del="${esc(id)}:${st.id}" aria-label="Убрать подход">×</button>` : ""}
+        </div>`;
+    }).join("");
+
+    return `<div class="card ex">
+      <button class="ex-head" data-toggle="${esc(id)}">
+        <div style="flex:1">
+          <h3>${esc(e.shortName || e.name)}</h3>
+          <div class="muted">${sub}</div>
+        </div>
+        <span class="muted">▴</span>
+      </button>
+      ${plan ? `<div class="muted">План: ${plan}</div>` : ""}
+      ${prev ? `<div class="muted">Прошлый раз ${esc(prev.date.slice(8) + "." + prev.date.slice(5,7))}: ${esc(prev.text)}</div>` : ""}
+      ${cue ? `<button class="cue" data-cue-open>С прошлого раза: ${esc(cue.text)}</button>` : ""}
+      ${log.skipped ? `
+        <p class="muted" style="margin-top:10px">Отмечено как не сделанное.</p>
+        <button class="btn ghost full" data-skip="${esc(id)}" style="margin-top:8px">Вернуть в тренировку</button>
+      ` : `
+        <div class="sets">${rows}</div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn ghost" data-add="${esc(id)}">+ подход</button>
+          <button class="btn ghost" data-act="toggle-edit-sets">${state.editSets ? "Готово" : "Правка"}</button>
+          <button class="btn ghost" data-skip="${esc(id)}">Не делал</button>
+        </div>
+      `}
+      <details class="more"><summary class="muted">Заметки и описание</summary>
+        ${e.notes ? `<p class="muted">${esc(e.notes)}</p>` : ""}
+        <textarea class="note" data-note="${esc(id)}" placeholder="Что было сегодня">${esc(log.note||"")}</textarea>
+        <textarea class="note" data-cue="${esc(id)}" placeholder="Пометка на следующий раз">${esc(log.nextCue||"")}</textarea>
+        <a class="muted" href="#/ex/${encodeURIComponent(id)}">Вся история упражнения →</a>
+      </details>
+    </div>`;
   }
 
   function nextKind() {
@@ -760,161 +1410,337 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
   }
 
   function programView() {
+    const used = new Set();
+    programs().forEach(p => (p.exercises || []).forEach(e => used.add(e.id)));
+    const spare = state.exercises.filter(e => !used.has(e.id));
     return `
-      <header><a class="logo" href="#/">БАЗА</a><a class="ico" href="#/settings">⚙</a></header>
-      <h1>Тренировки</h1>
+      <header><a class="logo" href="#/">БАЗА</a><a class="ico" href="#/settings" aria-label="Настройки">⚙</a></header>
+      <h1>Программа</h1>
+      ${programs().length ? "" : `<div class="card"><p>Ни одной тренировки.</p><p class="muted">Тренировка — это список упражнений в нужном порядке. Их может быть сколько угодно.</p></div>`}
       ${programs().map(p => `
-        <div class="card" style="margin-bottom:10px; cursor:pointer" data-edit-program="${p.kind}">
-          <h3 style="margin:0 0 6px">${p.kind==="A"?"А":p.kind==="B"?"Б":esc(p.kind)} · ${esc(p.title)}</h3>
-          <p class="muted">${esc(p.days||"")} · ${esc(p.blurb||"")}</p>
-          <ol class="muted">${p.exercises.map(e => {
-            const reps = suggestReps(e.id) || e.targetReps;
-            return `<li>${esc(e.shortName||e.name)} · ${esc(e.targetSetCount)}×${esc(reps)}</li>`;
-          }).join("")}</ol>
+        <div class="card" style="margin-bottom:10px" data-edit-program="${esc(p.kind)}">
+          <div class="row" style="justify-content:space-between">
+            <h3 style="margin:0">${esc(kindLabel(p.kind))} · ${esc(p.title)}</h3>
+            <span class="muted">${(p.exercises||[]).length} упр.</span>
+          </div>
+          ${(p.days || p.blurb) ? `<p class="muted">${esc(p.days||"")}${p.days && p.blurb ? " · " : ""}${esc(p.blurb||"")}</p>` : ""}
+          <ol class="muted" style="margin:8px 0 0;padding-left:20px">${(p.exercises||[]).map(e =>
+            `<li>${esc(e.shortName||e.name)} · ${esc(String(e.targetSetCount||3))} × ${esc(String(e.targetReps||""))}</li>`
+          ).join("")}</ol>
         </div>`).join("")}
-      <button class="btn full" data-act="new-program" style="margin-top:8px">+ Создать тренировку</button>
+      <button class="btn full" data-act="new-program">+ Создать тренировку</button>
+      <h2>Упражнения</h2>
+      <p class="muted">Каталог общий: одно упражнение можно поставить в несколько тренировок, история у него останется одна.</p>
+      <div class="card">
+        ${state.exercises.length ? state.exercises.map(e => `
+          <button class="pick-row" data-edit-ex="${esc(e.id)}">
+            <span style="flex:1">${esc(e.shortName || e.name)}</span>
+            <span class="muted">${e.unit === "time" ? "время" : "повторы"}${e.unilateral ? " · л/п" : ""}${used.has(e.id) ? "" : " · не в плане"}</span>
+          </button>`).join("") : `<p class="muted">Пока пусто.</p>`}
+      </div>
+      <button class="btn ghost full" data-act="new-ex" style="margin-top:8px">+ Создать упражнение</button>
+      ${spare.length ? `<p class="muted">Не входят ни в одну тренировку: ${spare.length}.</p>` : ""}
+    `;
+  }
+
+  // История одного упражнения: раньше её не было совсем, и чтобы вспомнить
+  // рабочий вес, приходилось листать календарь и разворачивать прошлые дни.
+  function exerciseView(id) {
+    const e = exMeta(id);
+    const isTime = exIsTime(id);
+    const rows = [];
+    state.sessions.slice().sort((a, b) => b.date.localeCompare(a.date)).forEach(s => {
+      (s.exercises || []).forEach(l => {
+        if (l.exerciseId !== id) return;
+        if (l.skipped) { rows.push({ date: s.date, text: "не делал", top: null }); return; }
+        const f = (l.sets || []).filter(setFilled);
+        if (!f.length) return;
+        const work = f.filter(x => x.kind !== "warmup");
+        const use = work.length ? work : f;
+        let top = null;
+        use.forEach(st => {
+          const v = isTime ? num(st.sec) : (num(st.weightKg) || 0);
+          const r = num(st.reps) || 0;
+          const sc = isTime ? (v || 0) : (v > 0 ? v : r);
+          if (top === null || sc > top) top = sc;
+        });
+        const rests = use.map(st => num(st.restSec)).filter(v => v !== "" && v > 0);
+        const avgRest = rests.length ? Math.round(rests.reduce((a, b) => a + b, 0) / rests.length) : null;
+        rows.push({ date: s.date, text: use.map(st => fmtSet(st, isTime)).join("  "),
+                    top: top, note: l.note || "", rest: avgRest });
+      });
+    });
+    const best = bestSet(id);
+    const bars = rows.slice(0, 20).reverse().filter(r => r.top !== null);
+    const max = bars.reduce((m, r) => Math.max(m, r.top), 0) || 1;
+
+    return `
+      <header><a class="logo" href="#/">БАЗА</a><a class="ico" href="#/settings" aria-label="Настройки">⚙</a></header>
+      <p class="muted"><a href="#/program" style="color:inherit">← Программа</a></p>
+      <h1>${esc(e ? (e.shortName || e.name) : id)}</h1>
+      ${e && e.name !== (e.shortName || e.name) ? `<p class="muted">${esc(e.name)}</p>` : ""}
+      ${best ? `<div class="card"><div class="muted">Лучший подход</div>
+        <div style="font-size:22px;margin-top:4px">${esc(fmtSet(best.st, isTime))}</div>
+        <div class="muted">${esc(best.date)}</div></div>` : ""}
+      ${bars.length > 1 ? `<h2>${isTime ? "Секунды" : "Рабочий вес"}</h2>
+        <div class="spark">${bars.map(r => `<i style="height:${Math.max(4, Math.round(r.top / max * 100))}%" title="${esc(r.date)}"></i>`).join("")}</div>
+        <p class="muted">Последние ${bars.length} тренировок, слева старые.</p>` : ""}
+      <h2>История</h2>
+      ${rows.length ? `<div class="card hist">${rows.map(r => `
+        <div class="hist-row">
+          <a class="muted" href="#/day/${esc(r.date)}" style="color:inherit">${esc(r.date.slice(8) + "." + r.date.slice(5,7) + "." + r.date.slice(2,4))}</a>
+          <div>${esc(r.text)}${r.rest ? ` <span class="muted">отдых ${fmtRest(r.rest)}</span>` : ""}${r.note ? `<div class="muted">${esc(r.note)}</div>` : ""}</div>
+        </div>`).join("")}</div>` : `<p class="muted">Ещё не делалось.</p>`}
+      <button class="btn ghost full" data-edit-ex="${esc(id)}" style="margin-top:12px">Настроить упражнение</button>
     `;
   }
 
   function settingsView() {
     return `
       <header><a class="logo" href="#/">БАЗА</a><a class="ico" href="#/settings">⚙</a></header>
-      <h1>Телефон</h1>
+      <h1>Настройки</h1>
       <h2>Тема</h2>
       <div class="chips" style="grid-template-columns:1fr 1fr 1fr">
         ${[["auto","Авто"],["light","Светлая"],["dark","Тёмная"]].map(([id,l]) =>
-          `<button class="btn ${state.theme===id?"":"ghost"}" data-theme="${id}">${l}</button>`).join("")}
+          `<button class="btn ${state.theme===id?"":"ghost"}" data-theme="${esc(id)}">${l}</button>`).join("")}
       </div>
-      <h2>Звук таймера</h2>
-      <p class="muted">Звук ${state.soundOn?"включён":"выключен"}.</p>
-      <button class="btn ghost full" data-act="mute">${state.soundOn?"Выключить звук":"Включить звук"}</button>
-      <h2>Данные</h2>
-      <p class="muted">Журнал живёт в этом файле на телефоне, не в облаке. Записей: ${state.sessions.length}.</p>
+      <h2>Сигнал таймера</h2>
       <div class="grid">
-        <button class="btn full" data-act="import-builtin">Загрузить журнал из переписки</button>
-        <button class="btn ghost full" data-act="export">Скачать копию журнала</button>
-        <button class="btn full" data-act="import-file">Импорт из файла</button>
+        ${Object.keys(CHIMES).map(id => `
+          <div class="row">
+            <button class="btn ${state.chimeId===id?"":"ghost"}" data-chime="${esc(id)}" style="flex:1;justify-content:flex-start">${esc(CHIMES[id].label)}</button>
+            <button class="btn ghost" data-hear="${esc(id)}" aria-label="Послушать">▶</button>
+          </div>`).join("")}
       </div>
+      <p class="muted">${esc(CHIMES[state.chimeId] ? CHIMES[state.chimeId].hint : "")}. Звучит три раза и замолкает сам,
+      за 10 секунд до конца — короткая нота.</p>
+      <div class="grid">
+        <button class="btn ghost full" data-act="mute">Звук: ${state.soundOn?"включён":"выключен"}</button>
+        <button class="btn ghost full" data-act="vibe">Вибрация: ${state.vibrateOn?"включена":"выключена"}</button>
+      </div>
+      <p class="muted">Пока экран заблокирован, браузер звук не даёт: это ограничение Safari, а не настройка.</p>
+      <h2>Паузы между подходами</h2>
+      <p class="muted">Базовое — ${fmtRest(EX_GROUPS.compound.rest)}, изолированное — ${fmtRest(EX_GROUPS.isolation.rest)},
+      мелкое (пресс, икры) — ${fmtRest(EX_GROUPS.small.rest)}. После разминочного подхода — ${fmtRest(WARMUP_REST)}.
+      Тип и паузу каждого упражнения можно поменять в его карточке на вкладке «Программа».</p>
+      <p class="muted">Короткая пауза отнимает повторения в следующих подходах: у тренированных 3 минуты против 1 минуты
+      дают больше и силы, и толщины мышц. Удлинять не вредно, укорачивать — дорого.</p>
+      <h2>Данные</h2>
+      <p class="muted">Журнал лежит в памяти браузера на этом телефоне, не в облаке.
+      Тренировок: ${state.sessions.length}, упражнений в каталоге: ${state.exercises.length}.
+      ${exportAge()}</p>
+      <div class="grid">
+        <button class="btn full" data-act="export">Скачать копию журнала</button>
+        <button class="btn ghost full" data-act="import-file">Загрузить из файла</button>
+        ${readSnapshots().length ? `<button class="btn ghost full" data-act="rescue-restore">Откатиться к снимку (${readSnapshots().length})</button>` : ""}
+        ${preMigrate() ? `<button class="btn ghost full" data-act="restore-premigrate">Вернуть состояние до обновления (${preMigrate().sessions} тренировок)</button>` : ""}
+      </div>
+      <p class="muted">Снимков: ${readSnapshots().length}. Снимок делается перед каждым опасным действием —
+      импортом, удалением дня, обновлением устройства данных.${preMigrate()
+        ? " Отдельно хранится копия, снятая перед последним обновлением: её ничем не вытесняет."
+        : ""}</p>
+      <h2>Состояние хранилища</h2>
+      <p class="muted">${storage.broken
+        ? "Запись остановлена: " + esc(storage.reason)
+        : storage.canWrite ? "Запись работает." : "Запись не работает: " + esc(storage.reason)}</p>
       <h2>На iPhone</h2>
-      <p class="muted">Добавьте на рабочий стол через меню браузера → «На экран Домой».</p>
+      <p class="muted">Поделиться → «На экран Домой». Файл должен лежать по одному и тому же адресу:
+      при переносе или переименовании браузер считает его другим сайтом, и журнал останется у старого.</p>
     `;
   }
 
+  // Копия, снятая перед обновлением устройства данных. Живёт отдельно от
+  // кольца снимков и не вытесняется им.
+  function preMigrate() {
+    try {
+      const raw = localStorage.getItem(KEY + "-before-v" + SCHEMA);
+      if (!raw) return null;
+      const o = JSON.parse(raw);
+      return (o && o.payload) ? o : null;
+    } catch (e) { return null; }
+  }
+
+  function exportAge() {
+    if (!state.lastExport) return "Копию ещё ни разу не скачивали.";
+    const d = Math.round((Date.now() - state.lastExport) / 86400000);
+    return d <= 0 ? "Копия скачана сегодня." : `Последняя копия ${d} дн. назад.`;
+  }
+
+  // Постоянная подсказка (state.cues) и пометка конкретного дня (log.nextCue)
+  // теперь строго разные вещи. Раньше вторая молча копировалась в первую,
+  // и разовая фраза «сегодня четвёртый делать не буду» становилась вечной.
   function getAllNotes() {
-    const allExercises = [];
-    programs().forEach(p => {
-      p.exercises.forEach(e => {
-        allExercises.push({
-          id: e.id,
-          name: e.shortName || e.name,
-          programKind: p.kind,
-          programTitle: p.title
-        });
-      });
-    });
-
-    const notesList = [];
-
-    allExercises.forEach(ex => {
+    const out = [];
+    state.exercises.forEach(ex => {
       if (state.cues[ex.id]) {
-        notesList.push({
-          exerciseId: ex.id,
-          exerciseName: ex.name,
-          programKind: ex.programKind,
-          programTitle: ex.programTitle,
-          date: null,
-          text: state.cues[ex.id],
-          type: 'global'
-        });
+        out.push({ exerciseId: ex.id, exerciseName: ex.shortName || ex.name,
+                   date: null, text: state.cues[ex.id], type: "global" });
       }
     });
-
     state.sessions.forEach(session => {
-      session.exercises.forEach(log => {
-        const ex = allExercises.find(e => e.id === log.exerciseId);
-        if (!ex) return;
-        if (log.note) {
-          notesList.push({
-            exerciseId: log.exerciseId,
-            exerciseName: ex.name,
-            programKind: ex.programKind,
-            programTitle: ex.programTitle,
-            date: session.date,
-            text: log.note,
-            type: 'note',
-            sessionId: session.id,
-            field: 'note'
-          });
-        }
-        if (log.nextCue) {
-          notesList.push({
-            exerciseId: log.exerciseId,
-            exerciseName: ex.name,
-            programKind: ex.programKind,
-            programTitle: ex.programTitle,
-            date: session.date,
-            text: log.nextCue,
-            type: 'nextCue',
-            sessionId: session.id,
-            field: 'nextCue'
-          });
-        }
+      (session.exercises || []).forEach(log => {
+        const nm = exName(log.exerciseId);
+        ["note", "nextCue"].forEach(f => {
+          if (!log[f]) return;
+          out.push({ exerciseId: log.exerciseId, exerciseName: nm, date: session.date,
+                     text: log[f], type: f, sessionId: session.id, field: f });
+        });
       });
     });
-
-    notesList.sort((a, b) => {
-      if (a.date && b.date) return b.date.localeCompare(a.date);
-      if (a.date && !b.date) return -1;
-      if (!a.date && b.date) return 1;
+    (state.sessions || []).forEach(s => {
+      if (s.notes) out.push({ exerciseId: null, exerciseName: "Тренировка " + kindLabel(s.kind),
+                              date: s.date, text: s.notes, type: "session", sessionId: s.id, field: "notes" });
+    });
+    out.sort((a, b) => {
+      if (a.date && b.date) return b.date.localeCompare(a.date) || a.exerciseName.localeCompare(b.exerciseName);
+      if (a.date) return -1;
+      if (b.date) return 1;
       return a.exerciseName.localeCompare(b.exerciseName);
     });
-
-    return notesList;
+    return out;
   }
 
-  function notesView() {
-    const notesList = getAllNotes();
-    const listHtml = notesList.map((note, index) => `
-      <div class="card" style="margin-bottom:10px">
-        <div class="row" style="justify-content:space-between">
-          <strong>${esc(note.exerciseName)}</strong>
-          <span class="muted">${esc(note.programKind === "A" ? "А" : note.programKind === "B" ? "Б" : note.programKind)} · ${esc(note.programTitle)}</span>
-        </div>
-        <p class="muted" style="margin:8px 0">
-          ${note.date ? `📅 ${note.date}` : "Общая подсказка"}
-        </p>
-        <p style="margin:0 0 8px">${esc(note.text)}</p>
-        <button class="btn ghost" data-edit-note="${index}">✏️ Редактировать</button>
-      </div>
-    `).join("");
+  const NOTE_LABEL = { global: "Постоянная подсказка", note: "Что было", nextCue: "На следующий раз", session: "Заметка дня" };
 
+  function notesView() {
+    const all = getAllNotes();
+    const q = state.query.trim().toLowerCase();
+    const list = q
+      ? all.filter(n => (n.text + " " + n.exerciseName).toLowerCase().includes(q))
+      : all;
     return `
-      <header><a class="logo" href="#/">БАЗА</a><a class="ico" href="#/settings">⚙</a></header>
+      <header><a class="logo" href="#/">БАЗА</a><a class="ico" href="#/settings" aria-label="Настройки">⚙</a></header>
       <h1>Заметки</h1>
-      <p class="muted">Все заметки по упражнениям с привязкой к дням.</p>
-      ${listHtml || '<p class="muted">Пока нет заметок.</p>'}
+      <input id="note-search" class="note" style="min-height:44px" inputmode="search"
+             placeholder="Поиск по заметкам" value="${esc(state.query)}" />
+      <p class="muted">${q ? `Найдено: ${list.length} из ${all.length}.` : `Всего: ${all.length}.`}</p>
+      ${list.map(n => `
+        <div class="card" style="margin-bottom:10px">
+          <div class="row" style="justify-content:space-between">
+            <strong>${esc(n.exerciseName)}</strong>
+            <span class="muted">${n.date ? esc(n.date) : NOTE_LABEL.global}</span>
+          </div>
+          ${n.date ? `<div class="muted" style="margin-top:2px">${NOTE_LABEL[n.type] || ""}</div>` : ""}
+          <p style="margin:8px 0 10px">${esc(n.text)}</p>
+          <div class="row">
+            <button class="btn ghost" data-edit-note="${esc(noteKey(n))}">Изменить</button>
+            ${n.exerciseId ? `<a class="btn ghost" href="#/ex/${encodeURIComponent(n.exerciseId)}">История</a>` : ""}
+          </div>
+        </div>`).join("") || '<p class="muted">Ничего не нашлось.</p>'}
     `;
+  }
+  // Ключ вместо позиции в списке: список пересобирается и перестраивается,
+  // и по индексу легко отредактировать не ту заметку.
+  function noteKey(n) {
+    return [n.type, n.sessionId || "", n.exerciseId || "", n.field || ""].join("|");
+  }
+  function findNote(key) {
+    return getAllNotes().find(n => noteKey(n) === key) || null;
+  }
+
+  // Полоса о состоянии хранилища. Прежде это предупреждение уходило в консоль,
+  // которой на телефоне нет: человек тренировался и терял всё при закрытии.
+  function renderBanner() {
+    let el = document.getElementById("storage-banner");
+    const need = storage.broken || !storage.canWrite;
+    if (!need) { if (el) el.remove(); return; }
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "storage-banner";
+      el.className = "banner";
+      document.body.insertBefore(el, document.body.firstChild);
+    }
+    el.textContent = storage.broken
+      ? "Запись остановлена: " + storage.reason + "."
+      : "Сохранение не работает: " + storage.reason + ". Записанное пропадёт при закрытии.";
+  }
+
+  // Экран спасения. Пока данные на диске не читаются, приложение не пишет
+  // ничего: повреждённую запись ещё можно разобрать руками, затёртую — нет.
+  function renderRescue() {
+    const app = document.getElementById("app");
+    const snaps = readSnapshots();
+    const k = storage.kind;
+
+    const title = k === "conflict" ? "Журнал изменён в другой вкладке"
+                : k === "collapse" ? "Запись остановлена"
+                : k === "newer"    ? "Это старая версия приложения"
+                : "Данные не читаются";
+    const explain = k === "newer"
+      ? `<p>Журнал в этом браузере записан версией приложения новее той, что сейчас открыта:
+         <strong>${esc(storage.reason)}</strong>.</p>
+         <p class="muted">Старая версия не знает полей, которые добавила новая, и, сохранив поверх,
+         молча их выбросит. Поэтому запись остановлена и журнал не тронут.</p>
+         <p class="muted">Откройте свежую версию приложения — данные там на месте. Если свежей под рукой
+         нет, скачайте копию журнала: она подойдёт любой версии.</p>`
+      : k === "conflict"
+      ? `<p>Приложение открыто ещё в одной вкладке, и она сохранила свою версию журнала.</p>
+         <p class="muted">Записывать поверх нельзя: каждая копия держит в памяти весь журнал и
+         затёрла бы чужую работу целиком. Закройте лишние вкладки и перезагрузите страницу —
+         подтянутся данные с диска, они свежее.</p>`
+      : k === "collapse"
+      ? `<p>Тренировки внезапно пропали из памяти приложения, хотя вы ничего не удаляли:
+         <strong>${esc(storage.reason)}</strong>.</p>
+         <p class="muted">Это похоже на сбой, а не на ваше решение, поэтому запись остановлена.
+         На диске журнал ещё цел — перезагрузите страницу. Если не вернётся, откатитесь к снимку.</p>`
+      : `<p>В памяти браузера есть запись журнала, но разобрать её не удалось:
+         <strong>${esc(storage.reason)}</strong>.</p>
+         <p class="muted">Запись на диск остановлена, чтобы не затереть то, что ещё можно спасти.
+         Сначала сохраните сырую копию — по ней данные обычно вытаскиваются руками.</p>`;
+
+    app.innerHTML = `
+      <header><span class="logo">БАЗА</span></header>
+      <h1>${title}</h1>
+      <div class="card">${explain}</div>
+      <h2>Что делать</h2>
+      <div class="grid">
+        ${k === "newer"
+          ? `<button class="btn full" data-act="rescue-dump">Скачать копию журнала</button>
+             <button class="btn ghost full" data-act="rescue-reload">Перезагрузить страницу</button>`
+          : `<button class="btn full" data-act="rescue-reload">Перезагрузить страницу</button>`}
+        ${k === "unreadable" ? `<button class="btn ghost full" data-act="rescue-dump">Скачать сырую запись</button>` : ""}
+        ${(snaps.length && k !== "newer") ? `<button class="btn ghost full" data-act="rescue-restore">Откатиться к снимку (${snaps.length})</button>` : ""}
+        ${k !== "newer" ? `<button class="btn ghost full" data-act="rescue-import">Загрузить журнал из файла</button>` : ""}
+        ${k === "unreadable" ? `<button class="btn ghost full" data-act="rescue-reset" style="color:var(--danger)">Начать с чистого листа</button>` : ""}
+      </div>
+      ${snaps.length ? `<h2>Снимки</h2>${snaps.slice().reverse().map(s => `
+        <p class="muted">${esc(new Date(s.at).toLocaleString("ru-RU"))} · тренировок ${esc(String(s.sessions == null ? "?" : s.sessions))} · ${esc(s.reason || "авто")}</p>
+      `).join("")}` : `<p class="muted">Снимков нет.</p>`}
+    `;
+    bind(app, { name: "rescue" });
+    renderBanner();
   }
 
   function render() {
+    renderBanner();
+    if (storage.broken) { renderRescue(); renderTimer(); return; }
     const r = route();
     const app = document.getElementById("app");
-    document.getElementById("n-cal").className = r.name==="home" ? "active" : "";
-    document.getElementById("n-day").className = r.name==="day" ? "active" : "";
-    document.getElementById("n-pro").className = r.name==="program" ? "active" : "";
-    document.getElementById("n-notes").className = r.name==="notes" ? "active" : "";
+    const nav = { "n-cal": "home", "n-day": "day", "n-pro": "program", "n-notes": "notes" };
+    for (const id in nav) {
+      const el = document.getElementById(id);
+      if (el) el.className = r.name === nav[id] ? "active" : "";
+    }
     if (r.name === "home") app.innerHTML = calView();
     else if (r.name === "day") app.innerHTML = dayView(r.date);
     else if (r.name === "program") app.innerHTML = programView();
     else if (r.name === "notes") app.innerHTML = notesView();
+    else if (r.name === "ex") app.innerHTML = exerciseView(r.id);
     else app.innerHTML = settingsView();
     bind(app, r);
-    // Вызываем renderTimer только если не активен таймер с открытой панелью,
-    // чтобы избежать пересоздания DOM и "прыжков"
-    if (!(r.name === "day" && state.restUntil && state.timerPanelOpen)) {
-      renderTimer();
-    }
+    renderTimer();
   }
+
+  function findLog(date, eid) {
+    const s = sessionByDate(date);
+    if (!s) return null;
+    return (s.exercises || []).find(e => e.exerciseId === eid) || null;
+  }
+  function findSet(date, eid, sid) {
+    const log = findLog(date, eid);
+    return log ? (log.sets || []).find(x => x.id === sid) || null : null;
+  }
+  const RPE_CYCLE = ["", 8, 9, 10, 7, 6];
 
   function bind(root, r) {
     root.querySelectorAll("[data-go]").forEach(el => el.onclick = () => { location.hash = el.getAttribute("data-go"); });
@@ -925,184 +1751,367 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
       state.openEx = state.openEx === id ? null : id;
       render();
     });
+
+    // Отметка подхода НЕ перерисовывает экран: раньше любое касание ✓ пересобирало
+    // всю разметку через innerHTML, и на iPhone после каждой отметки закрывалась
+    // клавиатура, а поле теряло фокус.
     root.querySelectorAll("[data-done]").forEach(el => el.onclick = () => {
       const [eid, sid] = el.getAttribute("data-done").split(":");
-      patchSet(r.date, eid, sid, s => { s.done = !s.done; });
+      const st = findSet(r.date, eid, sid);
+      if (!st) return;
+      st.done = !st.done;
+      el.classList.toggle("on", st.done);
+      el.textContent = st.done ? "✓" : "";
+      refreshExHead(r.date, eid);
+      if (st.done && !exIsTime(eid)) startRestFor(r.date, eid, st);
+      persist();
     });
+
+    root.querySelectorAll("[data-rpe]").forEach(el => el.onclick = () => {
+      const [eid, sid] = el.getAttribute("data-rpe").split(":");
+      const st = findSet(r.date, eid, sid);
+      if (!st) return;
+      const i = RPE_CYCLE.indexOf(st.rpe === "" || st.rpe === undefined ? "" : Number(st.rpe));
+      st.rpe = RPE_CYCLE[(i + 1) % RPE_CYCLE.length];
+      el.textContent = st.rpe || "·";
+      el.classList.toggle("on", !!st.rpe);
+      persist();
+    });
+
+    root.querySelectorAll("[data-kind]").forEach(el => el.onclick = () => {
+      const [eid, sid] = el.getAttribute("data-kind").split(":");
+      const st = findSet(r.date, eid, sid);
+      if (!st) return;
+      const i = SET_KINDS.findIndex(k => k[0] === st.kind);
+      st.kind = SET_KINDS[(i + 1) % SET_KINDS.length][0];
+      persist();
+      render();
+    });
+
     root.querySelectorAll("[data-add]").forEach(el => el.onclick = () => {
-      const eid = el.getAttribute("data-add");
-      const s = sessionByDate(r.date);
-      const log = s.exercises.find(e => e.exerciseId === eid);
-      log.sets.push({ id: uid(), kind: "work", reps: "", weightKg: "", done: false });
+      const log = findLog(r.date, el.getAttribute("data-add"));
+      if (!log) return;
+      const last = log.sets[log.sets.length - 1];
+      log.sets.push(newSet(last && last.kind !== "warmup" ? last.kind : "work"));
       persist(); render();
     });
     root.querySelectorAll("[data-del]").forEach(el => el.onclick = () => {
       const [eid, sid] = el.getAttribute("data-del").split(":");
-      const s = sessionByDate(r.date);
-      const log = s.exercises.find(e => e.exerciseId === eid);
-      if (log.sets.length < 2) return;
+      const log = findLog(r.date, eid);
+      if (!log || log.sets.length < 2) return;
       log.sets = log.sets.filter(x => x.id !== sid);
       persist(); render();
     });
     root.querySelectorAll("[data-skip]").forEach(el => el.onclick = () => {
-      const eid = el.getAttribute("data-skip");
-      const s = sessionByDate(r.date);
-      const log = s.exercises.find(e => e.exerciseId === eid);
+      const log = findLog(r.date, el.getAttribute("data-skip"));
+      if (!log) return;
       log.skipped = !log.skipped;
       persist(); render();
     });
-    // Оптимизированные обработчики для ввода
+
     root.querySelectorAll("[data-set]").forEach(el => {
-      el.oninput = () => {
+      const apply = (final) => {
         const [eid, sid, field] = el.getAttribute("data-set").split(":");
-        const s = sessionByDate(r.date);
-        if (!s) return;
-        const log = s.exercises.find(e => e.exerciseId === eid);
-        if (!log) return;
-        const st = log.sets.find(x => x.id === sid);
-        if (st) st[field] = el.value;
-      };
-      el.onblur = () => {
-        const [eid, sid, field] = el.getAttribute("data-set").split(":");
-        const s = sessionByDate(r.date);
-        if (!s) return;
-        const log = s.exercises.find(e => e.exerciseId === eid);
-        if (!log) return;
-        const st = log.sets.find(x => x.id === sid);
-        if (st) st[field] = el.value;
-        persist();
-      };
-      el.onkeydown = (e) => {
-        if (e.key === "Enter" || e.key === "Next") {
-          e.preventDefault();
-          const allInputs = Array.from(root.querySelectorAll("input[data-set]"));
-          const idx = allInputs.indexOf(el);
-          if (idx > -1 && idx < allInputs.length - 1) {
-            allInputs[idx + 1].focus();
-          } else {
-            el.blur();
-          }
+        const st = findSet(r.date, eid, sid);
+        if (!st) return;
+        if (final) {
+          // Запятая -> точка и хранение числом. Строка «17,5» для JS не число,
+          // и любой подсчёт объёма на таких днях молча выпадал.
+          const v = num(el.value);
+          st[field] = v;
+          if (el.value.trim() !== "" && String(v) !== el.value.trim()) el.value = v === "" ? "" : String(v);
+          refreshExHead(r.date, eid);
+          persist(true);
+        } else {
+          st[field] = el.value;
+          persist();
         }
       };
+      el.oninput = () => apply(false);
+      el.onblur = () => apply(true);
+      el.onkeydown = (e) => {
+        if (e.key !== "Enter" && e.key !== "Next") return;
+        e.preventDefault();
+        const all = Array.from(root.querySelectorAll("input[data-set]"));
+        const i = all.indexOf(el);
+        if (i > -1 && i < all.length - 1) all[i + 1].focus(); else el.blur();
+      };
     });
+
+    root.querySelectorAll("[data-cue-open]").forEach(el => el.onclick = () => el.classList.toggle("open"));
+    root.querySelectorAll("[data-note]").forEach(el => el.onchange = () => {
+      const log = findLog(r.date, el.getAttribute("data-note"));
+      if (log) { log.note = el.value; persist(true); }
+    });
+    // Пометка на следующий раз больше НЕ копируется в постоянные подсказки:
+    // именно это превращало разовую фразу в вечную и плодило двойники.
     root.querySelectorAll("[data-cue]").forEach(el => el.onchange = () => {
-      const s = sessionByDate(r.date);
-      const log = s.exercises.find(e => e.exerciseId === el.getAttribute("data-cue"));
-      log.nextCue = el.value;
-      if (el.value) state.cues[log.exerciseId] = el.value;
-      persist();
+      const log = findLog(r.date, el.getAttribute("data-cue"));
+      if (log) { log.nextCue = el.value; persist(true); }
     });
     const sn = root.querySelector("[data-sess-note]");
-    if (sn) sn.onchange = () => { sessionByDate(r.date).notes = sn.value; persist(); };
+    if (sn) sn.onchange = () => {
+      const s = sessionByDate(r.date);
+      if (s) { s.notes = sn.value; persist(true); }
+    };
+
+    const q = root.querySelector("#note-search");
+    if (q) {
+      let h = 0;
+      q.oninput = () => {
+        clearTimeout(h);
+        h = setTimeout(() => {
+          state.query = q.value;
+          render();
+          const f = document.getElementById("note-search");
+          if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); }
+        }, 250);
+      };
+    }
+
+    root.querySelectorAll("[data-chime]").forEach(el => el.onclick = () => {
+      state.chimeId = el.getAttribute("data-chime");
+      previewChime(state.chimeId);
+      persist(true); render();
+    });
+    root.querySelectorAll("[data-hear]").forEach(el => el.onclick = () => previewChime(el.getAttribute("data-hear")));
     root.querySelectorAll("[data-theme]").forEach(el => el.onclick = () => {
-      state.theme = el.getAttribute("data-theme"); persist(); applyTheme(); render();
+      state.theme = el.getAttribute("data-theme"); persist(true); applyTheme(); render();
     });
     root.querySelectorAll("[data-edit-program]").forEach(el => {
       el.onclick = () => openProgramEditor(el.getAttribute("data-edit-program"));
     });
+    root.querySelectorAll("[data-edit-ex]").forEach(el => {
+      el.onclick = () => openExerciseEditor(el.getAttribute("data-edit-ex"));
+    });
     root.querySelectorAll("[data-edit-note]").forEach(el => {
-      el.onclick = () => openNoteEditor(+el.getAttribute("data-edit-note"));
+      el.onclick = () => openNoteEditor(el.getAttribute("data-edit-note"));
     });
   }
 
-  function patchSet(date, eid, sid, fn) {
+  // Точечное обновление подзаголовка карточки — вместо полной перерисовки.
+  function refreshExHead(date, eid) {
     const s = sessionByDate(date);
-    const log = s.exercises.find(e => e.exerciseId === eid);
-    const st = log.sets.find(x => x.id === sid);
-    fn(st); persist(); render();
+    const log = findLog(date, eid);
+    if (!s || !log) return;
+    const filled = (log.sets || []).filter(setFilled);
+    const card = document.querySelector(`[data-toggle="${CSS.escape(eid)}"]`);
+    if (card) {
+      const sub = card.querySelector(".muted");
+      if (sub && !log.skipped && filled.length) {
+        sub.textContent = `${filled.filter(x => x.done).length} / ${filled.length} подходов`;
+      }
+    }
+    const t = sessionStats(s);
+    const head = document.querySelector("#app .kind");
+    if (head && head.parentElement) {
+      const right = head.parentElement.querySelector(".muted");
+      if (right) right.textContent = `${t.exDone} / ${t.exTotal}` + (t.volume ? " · " + fmtNum(Math.round(t.volume)) + " кг" : "");
+    }
+  }
+
+  // Отдых стартует сам по отметке подхода и берёт длительность из программы.
+  // restSec лежал в данных с самого начала и не использовался ни разу.
+  function startRestFor(date, eid, st) {
+    closeRest();
+    state.restSetId = st.id;
+    state.restDate = date;
+    // После разминочного подхода пауза короче рабочей: разминка не отнимает
+    // столько, чтобы ждать три минуты.
+    startRest(exRest(eid, st.kind), eid);
+  }
+  // Фактическая пауза пишется в тот подход, после которого отдыхали.
+  // Раньше таймер измерял её и выбрасывал, а человек печатал то же самое руками.
+  // Подход ищем по id, а не по ссылке: ссылка не переживает перезагрузку,
+  // а вкладку между подходами выгружает постоянно.
+  function closeRest() {
+    if (state.restSetId && state.restDate && state.restStarted) {
+      const st = findSet(state.restDate, state.restExId, state.restSetId);
+      const sec = Math.round((Date.now() - state.restStarted) / 1000);
+      // Если телефон просто отложили, это уже не пауза между подходами.
+      const sane = sec >= 5 && sec <= 1800 && sec <= Math.max(600, (state.restFor || 120) * 3);
+      if (st && sane) { st.restSec = sec; persist(true); }
+    }
+    state.restSetId = null;
+    state.restDate = null;
+  }
+
+  function download(text, filename, type) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: type || "application/json" }));
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  }
+  function pickFile(accept, onText) {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = accept;
+    input.style.display = "none";
+    document.body.appendChild(input);
+    input.onchange = (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) {
+        const rd = new FileReader();
+        rd.onload = ev => onText(String(ev.target.result));
+        rd.onerror = () => alert("Файл не прочитался.");
+        rd.readAsText(f);
+      }
+      setTimeout(() => input.remove(), 1000);
+    };
+    input.click();
   }
 
   function act(name, r) {
     if (name === "prev-m") { state.cal = new Date(state.cal.getFullYear(), state.cal.getMonth()-1, 1); render(); }
     if (name === "next-m") { state.cal = new Date(state.cal.getFullYear(), state.cal.getMonth()+1, 1); render(); }
-    if (name === "save-day") {
+    if (name === "this-month") { state.cal = parseIso(today()); render(); }
+    if (name === "toggle-edit-sets") { state.editSets = !state.editSets; render(); }
+
+    if (name === "free-day") {
+      state.sessions.push({ id: uid(), date: r.date, kind: "—", startedAt: Date.now(), notes: "", exercises: [] });
+      lastKnownCount = state.sessions.length;
+      persist(true); render();
+    }
+    if (name === "add-ex") openPicker(r.date);
+
+    if (name === "finish-day") {
       const s = sessionByDate(r.date);
-      if (s) { s.status = "complete"; s.exercises.forEach(e => { if (e.nextCue) state.cues[e.exerciseId] = e.nextCue; }); persist(); }
-      alert("День сохранён на этом телефоне.");
+      if (!s) return;
+      s.endedAt = Date.now();
+      // Если начала мы не знали (старая запись), длительность не выдумываем:
+      // «0 мин» хуже, чем честное отсутствие числа.
+      closeSession(s);
+      s.reopened = false;
+      persist(true); render();
+    }
+    if (name === "reopen-day") {
+      const s = sessionByDate(r.date);
+      if (!s) return;
+      s.endedAt = null;
+      s.closed = false;
+      s.reopened = true;            // чтобы автозакрытие не захлопнуло его обратно
+      (s.exercises || []).forEach(e => {
+        if (e.skipped && e.skipReason === "не делал") { e.skipped = false; e.skipReason = ""; }
+        if (!e.skipped && !(e.sets || []).length) e.sets = newLog(e.exerciseId, (exMeta(e.exerciseId)||{}).targetSetCount || 3).sets;
+      });
+      persist(true); render();
     }
     if (name === "delete-session") {
       const s = sessionByDate(r.date);
       if (!s) return;
-      if (!confirm(`Удалить тренировку за ${r.date}?`)) return;
-      state.sessions = state.sessions.filter(x => x.id !== s.id);
-      persist();
+      const t = sessionStats(s);
+      if (!confirm(`Удалить тренировку за ${r.date}? Записано подходов: ${t.sets}. Отменить будет нечем.`)) return;
+      withBulk("удаление дня", () => { state.sessions = state.sessions.filter(x => x.id !== s.id); });
       location.hash = "#/";
       render();
     }
-    if (name === "mute") { state.soundOn = !state.soundOn; persist(); render(); }
-    if (name === "import-builtin") {
-      const n = importJournal();
-      alert(n ? "Загрузил дней: " + n : "Все эти дни уже в журнале.");
-      render();
-    }
-    if (name === "import-file") {
-      const input = document.createElement("input");
-      input.type = "file";
-      input.accept = "application/json";
-      input.style.display = "none";
-      document.body.appendChild(input);
-      input.onchange = (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          try {
-            const data = JSON.parse(ev.target.result);
-            if (!data || typeof data !== "object" || !Array.isArray(data.sessions)) {
-              alert("Неверный формат файла.");
-              return;
-            }
-            const newState = {
-              sessions: data.sessions || [],
-              programs: data.programs || [],
-              cues: data.cues || {},
-              theme: data.theme || "auto",
-              restPresets: data.restPresets || [60, 90, 150, 180],
-              soundOn: data.soundOn !== false,
-              chimeId: data.chimeId || "default"
-            };
-            state.sessions = newState.sessions;
-            state.programs = newState.programs;
-            state.cues = newState.cues;
-            state.theme = newState.theme;
-            state.restPresets = newState.restPresets;
-            state.soundOn = newState.soundOn;
-            state.chimeId = newState.chimeId;
-            persist();
-            applyTheme();
-            render();
-            alert("Импорт выполнен успешно.");
-          } catch (err) {
-            alert("Ошибка чтения файла: " + err.message);
-          }
-        };
-        reader.readAsText(file);
-        setTimeout(() => document.body.removeChild(input), 1000);
-      };
-      input.click();
-    }
+
+    if (name === "mute") { state.soundOn = !state.soundOn; persist(true); render(); }
+    if (name === "vibe") { state.vibrateOn = !state.vibrateOn; if (state.vibrateOn) buzz([60]); persist(true); render(); }
+    if (name === "new-program") openProgramEditor(null);
+    if (name === "new-ex") openExerciseEditor(null);
+
     if (name === "export") {
-      const blob = new Blob([
-        JSON.stringify({
-          sessions: state.sessions,
-          programs: state.programs,
-          cues: state.cues,
-          theme: state.theme,
-          restPresets: state.restPresets,
-          soundOn: state.soundOn,
-          chimeId: state.chimeId
-        }, null, 2)
-      ], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "baza-" + today() + ".json";
-      document.body.appendChild(a);
-      a.click();
-      setTimeout(() => document.body.removeChild(a), 100);
+      download(JSON.stringify(snapshotData(), null, 2), "baza-" + today() + ".json");
+      state.lastExport = Date.now();
+      persist(true);
+      setTimeout(render, 300);
     }
-    if (name === "new-program") {
-      openProgramEditor(null);
+
+    if (name === "import-file") {
+      pickFile("application/json,.json", (text) => {
+        let data;
+        try { data = JSON.parse(text); }
+        catch (err) { alert("Это не похоже на журнал: файл не разбирается."); return; }
+        if (!data || typeof data !== "object" || !Array.isArray(data.sessions)) {
+          alert("В файле нет списка тренировок — импорт отменён."); return;
+        }
+        const have = new Set(state.sessions.map(s => s.date));
+        const fresh = data.sessions.filter(s => s && s.date && !have.has(s.date));
+        const msg = `В файле тренировок: ${data.sessions.length}. У вас сейчас: ${state.sessions.length}.\n\n` +
+                    `OK — заменить всё содержимым файла (копия текущего сохранится).\n` +
+                    `Отмена — только добавить недостающие дни (${fresh.length}).`;
+        const replace = confirm(msg);
+        withBulk(replace ? "импорт с заменой" : "импорт с добавлением", () => {
+          if (replace) {
+            const incoming = migrate(Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), data));
+            state.sessions = incoming.sessions;
+            state.programs = incoming.programs;
+            state.exercises = incoming.exercises;
+            state.cues = incoming.cues;
+            state.restPresets = incoming.restPresets;
+            state.theme = incoming.theme || "auto";
+          } else {
+            fresh.forEach(s => state.sessions.push(JSON.parse(JSON.stringify(s))));
+            migrate(state);
+          }
+        });
+        applyTheme(); render();
+        alert(replace ? "Журнал заменён." : `Добавлено дней: ${fresh.length}.`);
+      });
     }
+
+    if (name === "restore-premigrate") {
+      const p = preMigrate();
+      if (!p) return;
+      if (!confirm(`Вернуть журнал к состоянию перед обновлением — ${new Date(p.at).toLocaleString("ru-RU")}, тренировок ${p.sessions}?\n\nТо, что записано после обновления, будет заменено. Снимок текущего состояния сохранится.`)) return;
+      try { applyRecovered(JSON.parse(p.payload)); }
+      catch (e) { alert("Копия не читается."); }
+    }
+    if (name === "rescue-reload") location.reload();
+    if (name === "rescue-dump") {
+      // Если запись цела и просто новее — это обычный журнал, его отдаём как .json.
+      if (storage.kind === "newer") download(storage.raw || "", "baza-" + today() + ".json");
+      else download(storage.raw || "", "baza-сырая-запись-" + today() + ".txt", "text/plain");
+    }
+    if (name === "rescue-import") {
+      pickFile("application/json,.json", (text) => {
+        let data;
+        try { data = JSON.parse(text); } catch (e) { alert("Файл не разбирается."); return; }
+        if (!data || !Array.isArray(data.sessions)) { alert("В файле нет тренировок."); return; }
+        applyRecovered(data);
+      });
+    }
+    if (name === "rescue-restore") {
+      const snaps = readSnapshots();
+      if (!snaps.length) return;
+      const last = snaps[snaps.length - 1];
+      if (!confirm(`Откатиться к снимку от ${new Date(last.at).toLocaleString("ru-RU")} (тренировок ${last.sessions})? Текущее состояние будет заменено.`)) return;
+      try { applyRecovered(JSON.parse(last.payload)); }
+      catch (e) { alert("Снимок не читается."); }
+    }
+    if (name === "rescue-reset") {
+      if (!confirm("Стереть всё и начать с чистого листа? Это необратимо. Сначала лучше скачать сырую запись.")) return;
+      if (!confirm("Точно стереть? Второе и последнее подтверждение.")) return;
+      try { localStorage.removeItem(KEY); localStorage.removeItem(SNAP_KEY); localStorage.removeItem(REST_KEY); } catch (e) {}
+      location.reload();
+    }
+  }
+
+  function applyRecovered(data) {
+    // Снимок того, что заменяем: восстановление — тоже замена данных,
+    // и откатиться от неё должно быть можно.
+    if (!storage.broken && (state.sessions || []).length) pushSnapshot(snapshotData(), "перед восстановлением");
+    const incoming = migrate(Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), data));
+    storage.broken = false;
+    storage.reason = "";
+    myRev = storedRev();
+    lastKnownCount = null;
+    bulkOk = true;
+    state.sessions = incoming.sessions;
+    state.programs = incoming.programs;
+    state.exercises = incoming.exercises;
+    state.cues = incoming.cues;
+    state.restPresets = incoming.restPresets;
+    state.theme = incoming.theme || "auto";
+    persist(true);
+    bulkOk = false;
+    lastKnownCount = state.sessions.length;
+    applyTheme();
+    location.hash = "#/";
+    render();
   }
 
   // Program editor modal
@@ -1128,196 +2137,388 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
   function renderProgramModal() {
     const modal = document.getElementById("program-modal");
     if (!tempProgram) return;
-
     const isNew = !editingKind;
-    const title = isNew ? "Новая тренировка" : "Редактирование";
+    const n = tempProgram.exercises.length;
 
-    const exRows = tempProgram.exercises.map((ex, index) => `
-      <div class="ex-edit-row">
-        <input type="text" placeholder="Название" value="${esc(ex.name)}" data-ex-name="${index}" />
-        <input type="number" placeholder="Подходы" value="${ex.targetSetCount || 3}" data-ex-sets="${index}" />
-        <input type="text" placeholder="Повторы" value="${esc(ex.targetReps || '8–12')}" data-ex-reps="${index}" />
-        <input type="number" placeholder="Отдых, сек" value="${ex.restSec || 90}" data-ex-rest="${index}" />
-        <button class="del" data-del-ex="${index}" title="Удалить упражнение">×</button>
-      </div>
-    `).join("");
+    const exRows = tempProgram.exercises.map((ex, i) => {
+      const meta = state.exercises.find(x => x.id === ex.id) || ex;
+      return `
+      <div class="prog-ex">
+        <div class="row" style="justify-content:space-between">
+          <strong style="flex:1">${i + 1}. ${esc(meta.shortName || meta.name || "Без названия")}</strong>
+          <button class="del" data-pmove="${i}:-1" aria-label="Выше" ${i === 0 ? "disabled" : ""}>↑</button>
+          <button class="del" data-pmove="${i}:1" aria-label="Ниже" ${i === n - 1 ? "disabled" : ""}>↓</button>
+          <button class="del" data-pdrop="${i}" aria-label="Убрать">×</button>
+        </div>
+        <div class="row" style="margin-top:4px">
+          <input type="number" inputmode="numeric" aria-label="Подходов" value="${esc(String(ex.targetSetCount || 3))}" data-ex-sets="${i}" style="width:64px;height:44px;text-align:center" />
+          <span class="muted">×</span>
+          <input type="text" aria-label="Повторы" value="${esc(String(ex.targetReps || "8–12"))}" data-ex-reps="${i}" style="flex:1;height:44px;padding:0 10px" />
+          <button class="btn ghost" data-ex-open="${esc(ex.id)}" aria-label="Настроить упражнение">⚙</button>
+        </div>
+      </div>`;
+    }).join("");
 
     modal.innerHTML = `
       <div class="box">
-        <h2>${title}</h2>
-        <input id="prog-title" placeholder="Название тренировки" value="${esc(tempProgram.title)}" style="width:100%;height:44px;padding:0 12px" />
-        <h3 style="margin-top:12px">Упражнения</h3>
-        <div id="ex-list">${exRows || '<p class="muted">Нет упражнений. Добавьте ниже.</p>'}</div>
-        <button class="btn ghost" id="add-ex-btn" style="width:100%;margin-top:8px">+ Добавить упражнение</button>
+        <h2>${isNew ? "Новая тренировка" : "Тренировка " + esc(kindLabel(tempProgram.kind))}</h2>
+        <input id="prog-title" placeholder="Название, например «Верх тела»" value="${esc(tempProgram.title)}" style="width:100%;height:44px;padding:0 12px" />
+        <input id="prog-days" placeholder="Когда, например «Понедельник и пятница»" value="${esc(tempProgram.days || "")}" style="width:100%;height:44px;padding:0 12px;margin-top:8px" />
+        <h3 style="margin-top:14px">Упражнения</h3>
+        <div id="ex-list">${exRows || '<p class="muted">Пока пусто.</p>'}</div>
+        <button class="btn ghost" id="add-ex-btn" style="width:100%;margin-top:8px">+ Добавить из каталога</button>
         <div class="btn-row">
-          <button class="btn" id="save-prog-btn">Сохранить</button>
+          <button class="btn" id="save-prog-btn" style="flex:1">Сохранить</button>
           <button class="btn ghost" id="cancel-prog-btn">Отмена</button>
-          ${!isNew ? `<button class="btn ghost" id="delete-prog-btn" style="color:var(--warn)">Удалить программу</button>` : ""}
         </div>
-      </div>
-    `;
+        ${!isNew ? `<button class="btn ghost full" id="delete-prog-btn" style="color:var(--danger);margin-top:8px">Удалить тренировку</button>` : ""}
+      </div>`;
     modal.classList.remove("hidden");
 
-    document.getElementById("add-ex-btn").onclick = () => {
-      tempProgram.exercises.push({
-        id: uid(),
-        number: tempProgram.exercises.length + 1,
-        name: "",
-        shortName: "",
-        targetSetCount: 3,
-        targetReps: "8–12",
-        restSec: 90,
-        notes: "",
-        unit: "reps"
-      });
-      renderProgramModal();
+    // То же, что и в карточке упражнения: перестановка или добавление
+    // перерисовывает окно, и напечатанное название не должно пропадать.
+    const readProgForm = () => {
+      const t = document.getElementById("prog-title"), dd = document.getElementById("prog-days");
+      if (t) tempProgram.title = t.value;
+      if (dd) tempProgram.days = dd.value;
     };
-
-    modal.querySelectorAll("[data-ex-name]").forEach(input => {
-      input.onchange = () => { tempProgram.exercises[+input.dataset.exName].name = input.value; };
+    document.getElementById("add-ex-btn").onclick = () => { readProgForm(); openPicker(null); };
+    modal.querySelectorAll("[data-ex-sets]").forEach(i2 =>
+      i2.onchange = () => { tempProgram.exercises[+i2.dataset.exSets].targetSetCount = Math.max(1, Math.min(12, parseInt(i2.value, 10) || 3)); });
+    modal.querySelectorAll("[data-ex-reps]").forEach(i2 =>
+      i2.onchange = () => { tempProgram.exercises[+i2.dataset.exReps].targetReps = i2.value; });
+    modal.querySelectorAll("[data-ex-open]").forEach(b =>
+      b.onclick = () => { readProgForm(); openExerciseEditor(b.getAttribute("data-ex-open")); });
+    modal.querySelectorAll("[data-pmove]").forEach(b => b.onclick = () => {
+      readProgForm();
+      const [i, d] = b.getAttribute("data-pmove").split(":").map(Number);
+      const j = i + d;
+      if (j < 0 || j >= tempProgram.exercises.length) return;
+      const arr = tempProgram.exercises;
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+      renderProgramModal();
     });
-    modal.querySelectorAll("[data-ex-sets]").forEach(input => {
-      input.onchange = () => { tempProgram.exercises[+input.dataset.exSets].targetSetCount = +input.value || 3; };
+    modal.querySelectorAll("[data-pdrop]").forEach(b => b.onclick = () => {
+      readProgForm();
+      tempProgram.exercises.splice(+b.getAttribute("data-pdrop"), 1);
+      renderProgramModal();
     });
-    modal.querySelectorAll("[data-ex-reps]").forEach(input => {
-      input.onchange = () => { tempProgram.exercises[+input.dataset.exReps].targetReps = input.value; };
-    });
-    modal.querySelectorAll("[data-ex-rest]").forEach(input => {
-      input.onchange = () => { tempProgram.exercises[+input.dataset.exRest].restSec = +input.value || 90; };
-    });
-    modal.querySelectorAll("[data-del-ex]").forEach(btn => {
-      btn.onclick = () => {
-        tempProgram.exercises.splice(+btn.dataset.delEx, 1);
-        renderProgramModal();
-      };
-    });
-
-    document.getElementById("prog-title").onchange = (e) => { tempProgram.title = e.target.value; };
-    document.getElementById("save-prog-btn").onclick = saveProgram;
+    document.getElementById("prog-title").onchange = e => { tempProgram.title = e.target.value; };
+    document.getElementById("prog-days").onchange = e => { tempProgram.days = e.target.value; };
+    document.getElementById("save-prog-btn").onclick = () => { readProgForm(); saveProgram(); };
     document.getElementById("cancel-prog-btn").onclick = closeProgramEditor;
-    const delBtn = document.getElementById("delete-prog-btn");
-    if (delBtn) delBtn.onclick = deleteProgram;
+    const del = document.getElementById("delete-prog-btn");
+    if (del) del.onclick = deleteProgram;
   }
 
   function saveProgram() {
-    if (!tempProgram.title || !tempProgram.title.trim()) {
-      alert("Введите название тренировки");
-      return;
-    }
-    if (!editingKind) {
-      tempProgram.kind = nextKind();
-    }
-    tempProgram.exercises = tempProgram.exercises.map((ex, i) => ({
-      ...ex,
-      number: i + 1,
-      shortName: ex.name.replace(/\s+\d.*/, "") || ex.name,
-      unit: ex.unit || "reps"
-    }));
-
+    const title = (tempProgram.title || "").trim();
+    if (!title) { alert("Как называется тренировка?"); return; }
+    tempProgram.title = title;
+    if (!editingKind) tempProgram.kind = nextKind();
+    // shortName больше НЕ пересчитывается: раньше достаточно было открыть
+    // программу и нажать «Сохранить», чтобы все короткие имена затёрлись полными.
+    tempProgram.exercises = tempProgram.exercises.map((ex, i) => {
+      const meta = state.exercises.find(x => x.id === ex.id) || {};
+      return {
+        id: ex.id,
+        number: i + 1,
+        name: meta.name || ex.name || "",
+        shortName: meta.shortName || ex.shortName || meta.name || "",
+        targetSetCount: ex.targetSetCount || 3,
+        targetReps: ex.targetReps || "8–12",
+        group: meta.group || ex.group || "isolation",
+        restSec: meta.restSec || ex.restSec || EX_GROUPS.isolation.rest,
+        notes: meta.notes || ex.notes || "",
+        unit: meta.unit || ex.unit || "reps",
+        unilateral: meta.unilateral !== undefined ? meta.unilateral : !!ex.unilateral
+      };
+    });
     const idx = state.programs.findIndex(p => p.kind === tempProgram.kind);
-    if (idx >= 0) {
-      state.programs[idx] = tempProgram;
-    } else {
-      state.programs.push(tempProgram);
-    }
-    persist();
+    if (idx >= 0) state.programs[idx] = tempProgram; else state.programs.push(tempProgram);
+    persist(true);
     closeProgramEditor();
     render();
   }
 
   function deleteProgram() {
     if (!editingKind) return;
-    if (!confirm(`Удалить тренировку «${tempProgram.title}»? Связанные с ней записи в календаре также будут удалены.`)) return;
-    state.programs = state.programs.filter(p => p.kind !== editingKind);
-    state.sessions = state.sessions.filter(s => s.kind !== editingKind);
-    persist();
+    const n = state.sessions.filter(s => s.kind === editingKind).length;
+    if (!confirm(`Удалить тренировку «${tempProgram.title}»?\n\nЗаписанных дней по ней: ${n}. Они останутся в журнале и будут помечены как «своя» — история не пропадёт.`)) return;
+    withBulk("удаление программы", () => {
+      state.programs = state.programs.filter(p => p.kind !== editingKind);
+    });
     closeProgramEditor();
     render();
   }
 
-  // Note editor
-  let currentNoteIndex = null;
+  // ── Каталог упражнений ─────────────────────────────────────────────────
+  // Раньше упражнение существовало только внутри своей программы: три
+  // зашитые тренировки и никакого способа переиспользовать упражнение.
+  let tempEx = null, exReturnTo = null;
 
-  function openNoteEditor(index) {
-    const notesList = getAllNotes();
-    const note = notesList[index];
+  function openExerciseEditor(id) {
+    const src = id ? state.exercises.find(e => e.id === id) : null;
+    tempEx = src ? JSON.parse(JSON.stringify(src))
+                 : { id: uid(), name: "", shortName: "", unit: "reps", unilateral: false,
+                     group: "isolation", restSec: EX_GROUPS.isolation.rest, notes: "" };
+    tempEx._isNew = !src;
+    renderExerciseEditor();
+  }
+  function closeExerciseEditor() {
+    tempEx = null;
+    const m = document.getElementById("ex-modal");
+    m.classList.add("hidden"); m.innerHTML = "";
+  }
+  function renderExerciseEditor() {
+    const m = document.getElementById("ex-modal");
+    if (!tempEx) return;
+    const inUse = programs().filter(p => (p.exercises||[]).some(e => e.id === tempEx.id)).map(p => kindLabel(p.kind));
+    m.innerHTML = `
+      <div class="box">
+        <h2>${tempEx._isNew ? "Новое упражнение" : "Упражнение"}</h2>
+        <label class="muted">Полное название</label>
+        <input id="ex-name" placeholder="Тяга гантелей в наклоне" value="${esc(tempEx.name)}" style="width:100%;height:44px;padding:0 12px" />
+        <label class="muted" style="margin-top:8px;display:block">Короткое — им подписаны карточки</label>
+        <input id="ex-short" placeholder="Тяга в наклоне" value="${esc(tempEx.shortName)}" style="width:100%;height:44px;padding:0 12px" />
+        <label class="muted" style="margin-top:8px;display:block">Чем меряем</label>
+        <div class="chips" style="grid-template-columns:1fr 1fr">
+          <button class="btn ${tempEx.unit !== "time" ? "" : "ghost"}" data-unit="reps">Повторы</button>
+          <button class="btn ${tempEx.unit === "time" ? "" : "ghost"}" data-unit="time">Секунды</button>
+        </div>
+        <button class="btn ${tempEx.unilateral ? "" : "ghost"} full" id="ex-uni" style="margin-top:8px">Левая и правая отдельно: ${tempEx.unilateral ? "да" : "нет"}</button>
+        <label class="muted" style="margin-top:8px;display:block">Тип упражнения — от него пауза</label>
+        <div class="chips" style="grid-template-columns:1fr 1fr 1fr">
+          ${Object.keys(EX_GROUPS).map(g =>
+            `<button class="btn ${tempEx.group === g ? "" : "ghost"}" data-group="${g}">${EX_GROUPS[g].label}</button>`).join("")}
+        </div>
+        <p class="muted">${esc(EX_GROUPS[tempEx.group || "isolation"].hint)}. По умолчанию ${fmtRest(EX_GROUPS[tempEx.group || "isolation"].rest)}, после разминки ${fmtRest(WARMUP_REST)}.</p>
+        <label class="muted" style="margin-top:4px;display:block">Отдых между рабочими подходами, сек</label>
+        <input id="ex-rest" type="number" inputmode="numeric" value="${esc(String(tempEx.restSec || EX_GROUPS.isolation.rest))}" style="width:100%;height:44px;padding:0 12px" />
+        <label class="muted" style="margin-top:8px;display:block">Описание техники</label>
+        <textarea id="ex-notes" class="note">${esc(tempEx.notes || "")}</textarea>
+        <label class="muted" style="margin-top:8px;display:block">Постоянная подсказка — видна всегда</label>
+        <textarea id="ex-cue" class="note">${esc(tempEx._cue !== undefined ? tempEx._cue : (state.cues[tempEx.id] || ""))}</textarea>
+        ${inUse.length ? `<p class="muted">В тренировках: ${esc(inUse.join(", "))}.</p>` : `<p class="muted">Пока не входит ни в одну тренировку.</p>`}
+        <div class="btn-row">
+          <button class="btn" id="ex-save" style="flex:1">Сохранить</button>
+          <button class="btn ghost" id="ex-cancel">Отмена</button>
+        </div>
+        ${!tempEx._isNew ? `<button class="btn ghost full" id="ex-del" style="color:var(--danger);margin-top:8px">Убрать из каталога</button>` : ""}
+      </div>`;
+    m.classList.remove("hidden");
+    m.querySelectorAll("[data-unit]").forEach(b => b.onclick = () => { readExForm(); tempEx.unit = b.getAttribute("data-unit"); renderExerciseEditor(); });
+    m.querySelectorAll("[data-group]").forEach(b => b.onclick = () => {
+      readExForm();
+      tempEx.group = b.getAttribute("data-group");
+      tempEx.restSec = EX_GROUPS[tempEx.group].rest;   // смена типа подставляет свою паузу
+      renderExerciseEditor();
+    });
+    document.getElementById("ex-uni").onclick = () => { readExForm(); tempEx.unilateral = !tempEx.unilateral; renderExerciseEditor(); };
+    document.getElementById("ex-cancel").onclick = closeExerciseEditor;
+    document.getElementById("ex-save").onclick = saveExercise;
+    const d = document.getElementById("ex-del");
+    if (d) d.onclick = deleteExercise;
+  }
+  // Переключатели «повторы/секунды» и «левая и правая» перерисовывают карточку.
+  // Без этого шага всё уже напечатанное в полях пропадало при первом же касании.
+  function readExForm() {
+    if (!tempEx) return;
+    const g = id => { const el = document.getElementById(id); return el ? el.value : null; };
+    const name = g("ex-name"); if (name !== null) tempEx.name = name;
+    const short = g("ex-short"); if (short !== null) tempEx.shortName = short;
+    const rest = g("ex-rest"); if (rest !== null) tempEx.restSec = Math.max(15, Math.min(900, parseInt(rest, 10) || 120));
+    const notes = g("ex-notes"); if (notes !== null) tempEx.notes = notes;
+    const cue = g("ex-cue"); if (cue !== null) tempEx._cue = cue;
+  }
+
+  function saveExercise() {
+    readExForm();
+    const name = (tempEx.name || "").trim();
+    if (!name) { alert("Как называется упражнение?"); return; }
+    tempEx.name = name;
+    tempEx.shortName = (tempEx.shortName || "").trim() || name;
+    const cue = (tempEx._cue || "").trim();
+    delete tempEx._cue;
+    if (cue) state.cues[tempEx.id] = cue; else delete state.cues[tempEx.id];
+    const isNew = tempEx._isNew;
+    delete tempEx._isNew;
+
+    const i = state.exercises.findIndex(e => e.id === tempEx.id);
+    if (i >= 0) state.exercises[i] = tempEx; else state.exercises.push(tempEx);
+    // Переименование подхватывается везде, где упражнение стоит в плане.
+    programs().forEach(p => (p.exercises || []).forEach(e => {
+      if (e.id !== tempEx.id) return;
+      e.name = tempEx.name; e.shortName = tempEx.shortName;
+      e.unit = tempEx.unit; e.unilateral = tempEx.unilateral; e.restSec = tempEx.restSec;
+      e.group = tempEx.group; e.notes = tempEx.notes;
+    }));
+    if (tempProgram && isNew) {
+      tempProgram.exercises.push({ id: tempEx.id, targetSetCount: 3, targetReps: tempEx.unit === "time" ? "40–60 сек" : "8–12" });
+    }
+    persist(true);
+    closeExerciseEditor();
+    if (tempProgram) renderProgramModal(); else render();
+  }
+  function deleteExercise() {
+    const used = programs().filter(p => (p.exercises||[]).some(e => e.id === tempEx.id));
+    const logged = state.sessions.some(s => (s.exercises||[]).some(e => e.exerciseId === tempEx.id));
+    let msg = "Убрать упражнение из каталога?";
+    if (used.length) msg += `\n\nОно стоит в тренировках: ${used.map(p => kindLabel(p.kind)).join(", ")} — оттуда тоже уберётся.`;
+    if (logged) msg += "\n\nЗаписанные подходы в журнале останутся.";
+    if (!confirm(msg)) return;
+    const id = tempEx.id;
+    state.exercises = state.exercises.filter(e => e.id !== id);
+    programs().forEach(p => { p.exercises = (p.exercises || []).filter(e => e.id !== id); });
+    if (tempProgram) tempProgram.exercises = tempProgram.exercises.filter(e => e.id !== id);
+    delete state.cues[id];
+    persist(true);
+    closeExerciseEditor();
+    if (tempProgram) renderProgramModal(); else render();
+  }
+
+  // Выбор упражнения: в программу (date === null) или разово в день.
+  let pickDate = null;
+  function openPicker(date) {
+    pickDate = date;
+    state.picker = "";
+    renderPicker();
+  }
+  function closePicker() {
+    pickDate = null; state.picker = null;
+    const m = document.getElementById("pick-modal");
+    m.classList.add("hidden"); m.innerHTML = "";
+  }
+  function renderPicker() {
+    const m = document.getElementById("pick-modal");
+    const q = (state.picker || "").trim().toLowerCase();
+    const inDay = pickDate ? new Set(((sessionByDate(pickDate) || {}).exercises || []).map(e => e.exerciseId)) : null;
+    const inProg = tempProgram && !pickDate ? new Set(tempProgram.exercises.map(e => e.id)) : null;
+    const list = state.exercises
+      .filter(e => !q || (e.name + " " + e.shortName).toLowerCase().includes(q))
+      .sort((a, b) => (a.shortName || a.name).localeCompare(b.shortName || b.name));
+    m.innerHTML = `
+      <div class="box">
+        <h2>${pickDate ? "Добавить в тренировку" : "Добавить в программу"}</h2>
+        <input id="pick-q" placeholder="Поиск по названию" value="${esc(state.picker || "")}" style="width:100%;height:44px;padding:0 12px" />
+        <div style="max-height:46dvh;overflow:auto;margin-top:8px">
+          ${list.length ? list.map(e => {
+            const taken = (inDay && inDay.has(e.id)) || (inProg && inProg.has(e.id));
+            return `<button class="pick-row" data-pick="${esc(e.id)}" ${taken ? "disabled" : ""}>
+              <span style="flex:1">${esc(e.shortName || e.name)}</span>
+              <span class="muted">${taken ? "уже есть" : e.unit === "time" ? "сек" : "повт."}</span>
+            </button>`;
+          }).join("") : `<p class="muted">Ничего не нашлось.</p>`}
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="pick-new" style="flex:1">+ Создать новое</button>
+          <button class="btn ghost" id="pick-cancel">Закрыть</button>
+        </div>
+      </div>`;
+    m.classList.remove("hidden");
+    const qi = document.getElementById("pick-q");
+    let h = 0;
+    qi.oninput = () => { clearTimeout(h); h = setTimeout(() => { state.picker = qi.value; renderPicker(); document.getElementById("pick-q").focus(); }, 200); };
+    document.getElementById("pick-cancel").onclick = closePicker;
+    document.getElementById("pick-new").onclick = () => { closePicker(); openExerciseEditor(null); };
+    m.querySelectorAll("[data-pick]").forEach(b => b.onclick = () => {
+      const id = b.getAttribute("data-pick");
+      if (pickDate) {
+        const s = sessionByDate(pickDate);
+        if (s) {
+          const meta = state.exercises.find(x => x.id === id) || {};
+          s.exercises.push(newLog(id, meta.targetSetCount || 3));
+          state.openEx = id;
+        }
+        persist(true); closePicker(); render();
+      } else if (tempProgram) {
+        const meta = state.exercises.find(x => x.id === id) || {};
+        tempProgram.exercises.push({ id: id, targetSetCount: 3, targetReps: meta.unit === "time" ? "40–60 сек" : "8–12" });
+        closePicker(); renderProgramModal();
+      }
+    });
+  }
+
+  // Note editor
+  let currentNoteKey = null;
+
+  function openNoteEditor(key) {
+    const note = findNote(key);
     if (!note) return;
-    currentNoteIndex = index;
+    currentNoteKey = key;
     const modal = document.getElementById("note-modal");
     modal.innerHTML = `
       <div class="box">
-        <h2>Редактировать заметку</h2>
-        <p class="muted">${note.date ? "Дата: " + esc(note.date) : "Общая подсказка"}</p>
-        <textarea id="note-edit-text" class="note" style="min-height:120px">${esc(note.text)}</textarea>
+        <h2>${esc(NOTE_LABEL[note.type] || "Заметка")}</h2>
+        <p class="muted">${esc(note.exerciseName)}${note.date ? " · " + esc(note.date) : ""}</p>
+        <textarea id="note-edit-text" class="note" style="min-height:140px">${esc(note.text)}</textarea>
+        <p class="muted">${note.type === "global"
+          ? "Постоянная подсказка видна перед каждым подходом этого упражнения."
+          : "Заметка привязана к этому дню и больше нигде не меняется."}</p>
         <div class="btn-row">
-          <button class="btn" id="save-note-btn">Сохранить</button>
+          <button class="btn" id="save-note-btn" style="flex:1">Сохранить</button>
           <button class="btn ghost" id="cancel-note-btn">Отмена</button>
         </div>
-      </div>
-    `;
+      </div>`;
     modal.classList.remove("hidden");
     document.getElementById("save-note-btn").onclick = saveNote;
     document.getElementById("cancel-note-btn").onclick = closeNoteEditor;
   }
 
   function closeNoteEditor() {
-    currentNoteIndex = null;
-    document.getElementById("note-modal").classList.add("hidden");
-    document.getElementById("note-modal").innerHTML = "";
+    currentNoteKey = null;
+    const m = document.getElementById("note-modal");
+    m.classList.add("hidden"); m.innerHTML = "";
   }
 
   function saveNote() {
-    const text = document.getElementById("note-edit-text").value;
-    if (currentNoteIndex === null) return;
-    const notesList = getAllNotes();
-    const note = notesList[currentNoteIndex];
-    if (!note) return;
+    const el = document.getElementById("note-edit-text");
+    if (!el || currentNoteKey === null) return;
+    const text = el.value;
+    const note = findNote(currentNoteKey);
+    if (!note) { closeNoteEditor(); return; }
 
-    if (note.type === 'global') {
-      state.cues[note.exerciseId] = text;
+    if (note.type === "global") {
+      if (text.trim()) state.cues[note.exerciseId] = text; else delete state.cues[note.exerciseId];
     } else {
       const session = state.sessions.find(s => s.id === note.sessionId);
-      if (!session) return;
-      const log = session.exercises.find(e => e.exerciseId === note.exerciseId);
-      if (!log) return;
-      if (note.field === 'note') log.note = text;
-      else if (note.field === 'nextCue') log.nextCue = text;
+      if (!session) { closeNoteEditor(); return; }
+      if (note.type === "session") session.notes = text;
+      else {
+        const log = (session.exercises || []).find(e => e.exerciseId === note.exerciseId);
+        if (log) log[note.field] = text;
+      }
     }
-    persist();
+    persist(true);
     closeNoteEditor();
     render();
   }
 
   // TIMER
-  let rang = false;
+  let rang = false, warned = false;
   function renderTimer() {
-    const r = route();
     const root = document.getElementById("timer-root");
+    if (!root) return;
 
-    if (r.name !== "day") {
-      root.innerHTML = "";
-      return;
-    }
-
-    const left = state.restUntil ? Math.max(0, Math.ceil((state.restUntil - Date.now())/1000)) : 0;
+    const left = restLeft();
     const running = state.restUntil && left > 0;
     const done = state.restUntil && left === 0;
 
     if (done) {
-      if (!rang) {
-        rang = true;
-        if (state.soundOn) startChime(true);
-      }
+      if (!rang) { rang = true; startChime(); }
+      const exLabel = state.restExId ? esc(exName(state.restExId)) : "";
       root.innerHTML = `<div class="alert"><div class="box">
-        <div class="muted">Пауза</div>
+        <div class="muted">Пауза ${fmtRest(state.restFor)}${exLabel ? " · " + exLabel : ""}</div>
         <div class="big">Пора работать</div>
-        <p class="muted">Играет, пока не выключишь.</p>
-        <button class="btn full" id="stop-rest">Выключить</button>
+        <div class="row">
+          <button class="btn full" id="stop-rest">Понял</button>
+          <button class="btn ghost" id="more-min">+1 мин</button>
+        </div>
       </div></div>`;
       document.getElementById("stop-rest").onclick = skipRest;
+      document.getElementById("more-min").onclick = () => startRest(60, state.restExId);
       return;
     }
-    rang = false;
 
     if (state.timerPanelOpen) {
       root.innerHTML = renderTimerSheet(left, running);
@@ -1329,57 +2530,64 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     const btnContent = running
       ? `<span class="timer-value">${fmtRest(left)}</span>`
       : `<span class="timer-icon">⏱</span>`;
-    root.innerHTML = `<button class="${btnClass}" id="fab-timer-btn">${btnContent}</button>`;
+    root.innerHTML = `<button class="${btnClass}" id="fab-timer-btn" aria-label="Таймер отдыха">${btnContent}</button>`;
     document.getElementById("fab-timer-btn").onclick = () => {
       state.timerPanelOpen = true;
       renderTimer();
     };
   }
 
+  function restLeft() {
+    return state.restUntil ? Math.max(0, Math.ceil((state.restUntil - Date.now()) / 1000)) : 0;
+  }
+
   function renderTimerSheet(left, running) {
     let content;
     if (running) {
+      const who = state.restExId ? `<div class="muted" style="text-align:center">${esc(exName(state.restExId))}</div>` : "";
       content = `
+        ${who}
         <div class="big-time" id="timer-display">${fmtRest(left)}</div>
-        <div class="row" style="justify-content:space-between">
+        <div class="row">
+          <button class="btn ghost" id="minus30">−30 с</button>
           <button class="btn ghost" id="plus30">+30 с</button>
-          <button class="btn" id="stop-rest">Стоп</button>
+          <button class="btn" id="stop-rest" style="flex:1">Стоп</button>
         </div>
         <div class="chips" style="margin-top:8px">
           ${state.restPresets.map(s=>`<button class="chip" data-sec="${s}">${fmtRest(s)}</button>`).join("")}
         </div>`;
+    } else if (state.editPresets) {
+      content = `
+        <div class="row" style="justify-content:space-between">
+          <span class="muted">Свои паузы</span>
+          <button class="btn" id="presets-done">Готово</button>
+        </div>
+        <div class="grid" style="margin-top:8px">
+          ${state.restPresets.map((sec,i)=>`
+            <div class="row">
+              <button class="btn ghost" data-pd="${i}" aria-label="Меньше">−15</button>
+              <strong style="flex:1;text-align:center">${fmtRest(sec)}</strong>
+              <button class="btn ghost" data-pu="${i}" aria-label="Больше">+15</button>
+              <button class="del" data-prm="${i}" aria-label="Убрать">×</button>
+            </div>`).join("")}
+        </div>
+        <button class="btn ghost full" id="preset-add" style="margin-top:8px">+ Пауза</button>`;
     } else {
-      if (state.editPresets) {
-        content = `
-          <div class="row" style="justify-content:space-between">
-            <span class="muted">Свои паузы</span>
-            <button class="btn" id="presets-done">Готово</button>
-          </div>
-          <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:8px">
-            ${state.restPresets.map((sec,i)=>`
-              <div class="row">
-                <button class="btn ghost" data-pd="${i}">−15</button>
-                <strong style="flex:1;text-align:center">${fmtRest(sec)}</strong>
-                <button class="btn ghost" data-pu="${i}">+15</button>
-              </div>`).join("")}
-          </div>`;
-      } else {
-        content = `
-          <div class="chips">
-            ${state.restPresets.map(s=>`<button class="chip" data-sec="${s}">${fmtRest(s)}</button>`).join("")}
-          </div>
-          <form id="custom" class="row" style="margin-top:8px">
-            <input id="min" inputmode="numeric" value="${esc(state.draftMin)}" style="height:44px;width:64px;text-align:center" />
-            <span>:</span>
-            <input id="sec" inputmode="numeric" value="${esc(state.draftSec)}" style="height:44px;width:64px;text-align:center" />
-            <button class="btn" style="flex:1">Своё время</button>
-            <button type="button" class="btn ghost" id="edit-p">✎</button>
-          </form>`;
-      }
+      content = `
+        <div class="chips">
+          ${state.restPresets.map(s=>`<button class="chip" data-sec="${s}">${fmtRest(s)}</button>`).join("")}
+        </div>
+        <form id="custom" class="row" style="margin-top:8px">
+          <input id="min" inputmode="numeric" aria-label="Минуты" value="${esc(state.draftMin)}" style="height:44px;width:60px;text-align:center" />
+          <span>:</span>
+          <input id="sec" inputmode="numeric" aria-label="Секунды" value="${esc(state.draftSec)}" style="height:44px;width:60px;text-align:center" />
+          <button class="btn" style="flex:1">Пуск</button>
+          <button type="button" class="btn ghost" id="edit-p" aria-label="Настроить паузы">✎</button>
+        </form>`;
     }
     return `
       <div class="timer-sheet">
-        <button class="close-sheet" id="close-sheet-btn">✕</button>
+        <button class="close-sheet" id="close-sheet-btn" aria-label="Закрыть">✕</button>
         ${content}
       </div>`;
   }
@@ -1388,78 +2596,116 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     document.getElementById("close-sheet-btn").onclick = () => {
       state.timerPanelOpen = false;
       state.editPresets = false;
-      state.timerDisplayEl = null;
       renderTimer();
     };
+    const presetStart = b => b.onclick = () => startRest(+b.getAttribute("data-sec"), state.restExId);
 
     if (running) {
-      state.timerDisplayEl = document.getElementById("timer-display");
-      document.getElementById("plus30").onclick = () => startRest(left + 30);
+      document.getElementById("plus30").onclick  = () => startRest(left + 30, state.restExId);
+      document.getElementById("minus30").onclick = () => startRest(Math.max(5, left - 30), state.restExId);
       document.getElementById("stop-rest").onclick = skipRest;
-      root.querySelectorAll("[data-sec]").forEach(b => b.onclick = () => startRest(+b.getAttribute("data-sec")));
-    } else {
-      if (state.editPresets) {
-        const doneBtn = document.getElementById("presets-done");
-        if (doneBtn) doneBtn.onclick = () => {
-          state.editPresets = false;
-          persist();
-          renderTimer();
-        };
-        root.querySelectorAll("[data-pd]").forEach(b => b.onclick = () => {
-          const i = +b.getAttribute("data-pd");
-          state.restPresets[i] = Math.max(15, state.restPresets[i]-15);
-          renderTimer();
-        });
-        root.querySelectorAll("[data-pu]").forEach(b => b.onclick = () => {
-          const i = +b.getAttribute("data-pu");
-          state.restPresets[i] = Math.min(600, state.restPresets[i]+15);
-          renderTimer();
-        });
-      } else {
-        const minInput = document.getElementById("min");
-        const secInput = document.getElementById("sec");
-        if (minInput) minInput.oninput = () => { state.draftMin = minInput.value; };
-        if (secInput) secInput.oninput = () => { state.draftSec = secInput.value; };
-
-        root.querySelectorAll("[data-sec]").forEach(b => b.onclick = () => startRest(+b.getAttribute("data-sec")));
-        const editP = document.getElementById("edit-p");
-        if (editP) editP.onclick = () => { 
-          state.editPresets = true;
-          renderTimer();
-        };
-        const customForm = document.getElementById("custom");
-        if (customForm) customForm.onsubmit = (e) => {
-          e.preventDefault();
-          state.draftMin = document.getElementById("min").value;
-          state.draftSec = document.getElementById("sec").value;
-          const m = parseInt(state.draftMin,10)||0;
-          const s = Math.min(59, parseInt(state.draftSec,10)||0);
-          startRest(m*60+s);
-        };
-      }
-    }
-  }
-
-  setInterval(() => {
-    if (!state.restUntil) return;
-    const left = Math.max(0, Math.ceil((state.restUntil - Date.now()) / 1000));
-    const running = state.restUntil && left > 0;
-    const done = state.restUntil && left === 0;
-
-    if (done) {
-      renderTimer();
+      root.querySelectorAll("[data-sec]").forEach(presetStart);
       return;
     }
-
-    if (running && state.timerDisplayEl) {
-      state.timerDisplayEl.textContent = fmtRest(left);
+    if (state.editPresets) {
+      document.getElementById("presets-done").onclick = () => {
+        state.editPresets = false; persist(true); renderTimer();
+      };
+      document.getElementById("preset-add").onclick = () => {
+        if (state.restPresets.length >= 8) return;
+        state.restPresets.push(120);
+        state.restPresets.sort((a, b) => a - b);
+        renderTimer();
+      };
+      root.querySelectorAll("[data-pd]").forEach(b => b.onclick = () => {
+        const i = +b.getAttribute("data-pd");
+        state.restPresets[i] = Math.max(15, state.restPresets[i] - 15);
+        renderTimer();
+      });
+      root.querySelectorAll("[data-pu]").forEach(b => b.onclick = () => {
+        const i = +b.getAttribute("data-pu");
+        state.restPresets[i] = Math.min(900, state.restPresets[i] + 15);
+        renderTimer();
+      });
+      root.querySelectorAll("[data-prm]").forEach(b => b.onclick = () => {
+        if (state.restPresets.length <= 2) return;
+        state.restPresets.splice(+b.getAttribute("data-prm"), 1);
+        renderTimer();
+      });
+      return;
     }
+    const minInput = document.getElementById("min");
+    const secInput = document.getElementById("sec");
+    if (minInput) minInput.oninput = () => { state.draftMin = minInput.value; };
+    if (secInput) secInput.oninput = () => { state.draftSec = secInput.value; };
+    root.querySelectorAll("[data-sec]").forEach(presetStart);
+    document.getElementById("edit-p").onclick = () => { state.editPresets = true; renderTimer(); };
+    document.getElementById("custom").onsubmit = (e) => {
+      e.preventDefault();
+      const m = parseInt(state.draftMin, 10) || 0;
+      const s = Math.min(59, parseInt(state.draftSec, 10) || 0);
+      if (m * 60 + s >= 5) startRest(m * 60 + s, state.restExId);
+    };
+  }
+
+  // Тик живёт отдельно от отрисовки экрана: раньше он сидел внутри renderTimer,
+  // и стоило уйти с экрана дня — отдых переставал и показываться, и звонить.
+  setInterval(() => {
+    if (!state.restUntil) return;
+    const left = restLeft();
+    if (left === 0) {
+      if (!rang) renderTimer();
+      return;
+    }
+    if (left <= 10 && !warned) { warned = true; playWarn(); }
+    const disp = document.getElementById("timer-display");
+    if (disp) disp.textContent = fmtRest(left);
+    const fab = document.querySelector(".fab-timer .timer-value");
+    if (fab) fab.textContent = fmtRest(left);
+    else if (!state.timerPanelOpen && !document.querySelector(".fab-timer.running")) renderTimer();
   }, 250);
 
   window.addEventListener("hashchange", render);
   document.getElementById("n-day").addEventListener("click", (e) => {
     e.preventDefault(); location.hash = "#/day/" + today();
   });
+
+  // Тема «Авто» и текущая дата пересчитываются на ходу: приложение живёт
+  // открытым часами, и вечером оно должно темнеть само, а после полуночи
+  // «Тренировка» должна вести на новый день, а не на вчерашний.
+  let lastDay = today();
+  setInterval(() => {
+    applyTheme();
+    if (today() !== lastDay) { lastDay = today(); closePastDays(); render(); }
+  }, 60000);
+
+  // Вторая вкладка пишет в то же хранилище. Узнаём об этом сразу,
+  // а не в момент, когда затрём её работу своей.
+  window.addEventListener("storage", (e) => {
+    if (e.key !== KEY || storage.broken) return;
+    if (storedRev() > myRev) {
+      storage.broken = true;
+      storage.kind = "conflict";
+      storage.reason = "журнал изменён в другой вкладке";
+      render();
+    }
+  });
+
+  // Точка для автопроверок. Без неё рубежи записи нельзя проверить иначе,
+  // как ломая данные руками: именно так в LEXX полгода «проверялось» пустое
+  // приложение. Ничего не меняет в работе, только даёт заглянуть внутрь.
+  window.BAZA = {
+    state: state, storage: storage,
+    writeStore: writeStore, snapshotData: snapshotData, migrate: migrate,
+    sessionStats: sessionStats, sessionStatus: sessionStatus,
+    num: num, prevHint: prevHint, readSnapshots: readSnapshots,
+    render: render, startRest: startRest, closePastDays: closePastDays,
+    counters: function () { return { lastKnownCount: lastKnownCount, myRev: myRev, bulkOk: bulkOk }; },
+    setLastKnown: function (v) { lastKnownCount = v; }
+  };
+
+  loadRest();
+  if (!storage.broken) closePastDays();
   render();
 })();
 </script>
