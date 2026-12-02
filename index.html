@@ -2707,6 +2707,33 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
   loadRest();
   if (!storage.broken) closePastDays();
   render();
+
+  /* Офлайн. Воркер лежит отдельным файлом `sw.js` рядом со страницей: вложить
+     его в HTML нельзя, браузер принимает только отдельный адрес с типом
+     JavaScript. Подробности и выбранный порядок кэширования — в `sw.js`.
+
+     Первая страница воркером ещё не управляется, поэтому в кэш её кладём
+     отсюда — так имя файла не зашито в воркер (на GitHub `index.html`,
+     в проверках `Base App.html`). Дальше этим занимается сам воркер, и второй
+     раз файл не качается.
+
+     Если что-то из этого не вышло — приложение не ломается: журнал лежит
+     в localStorage и ни от воркера, ни от сети не зависит. */
+  if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").then(function () {
+        return navigator.serviceWorker.ready;
+      }).then(function () {
+        if (navigator.serviceWorker.controller || !navigator.onLine) return;
+        var here = location.href.split("#")[0];
+        return caches.open("baza-app-v1").then(function (c) {
+          return fetch(here, { cache: "reload" }).then(function (res) {
+            if (res && res.ok && !res.redirected) return c.put(here, res);
+          });
+        });
+      }).catch(function () {});
+    });
+  }
 })();
 </script>
 </body>
