@@ -157,12 +157,15 @@ nav.tab a.active {
   color: var(--bg);
 }
 .sets { display: grid; gap: 6px; margin-top: 8px; }
-.set { display: grid; grid-template-columns: 42px 1fr 1fr 38px 44px; gap: 5px; align-items: center; }
-.set.u { grid-template-columns: 42px 1fr .85fr .85fr 38px 44px; }
-.set.t { grid-template-columns: 42px 1fr 38px 44px; }
-.sets:has(.del) .set { grid-template-columns: 42px 1fr 1fr 38px 44px 32px; }
-.sets:has(.del) .set.u { grid-template-columns: 42px 1fr .85fr .85fr 38px 44px 32px; }
-.sets:has(.del) .set.t { grid-template-columns: 42px 1fr 38px 44px 32px; }
+/* Четвёртая колонка — кнопка быстрого выбора повторений. Была 38 px, пока
+   держала отметку тяжести, которой за 532 подхода не воспользовались ни разу.
+   Теперь по ней бьют каждый подход, поэтому 44 px, как велит правило. */
+.set { display: grid; grid-template-columns: 42px 1fr 1fr 44px 44px; gap: 5px; align-items: center; }
+.set.u { grid-template-columns: 42px 1fr .85fr .85fr 44px 44px; }
+.set.t { grid-template-columns: 42px 1fr 44px 44px; }
+.sets:has(.del) .set { grid-template-columns: 42px 1fr 1fr 44px 44px 32px; }
+.sets:has(.del) .set.u { grid-template-columns: 42px 1fr .85fr .85fr 44px 44px 32px; }
+.sets:has(.del) .set.t { grid-template-columns: 42px 1fr 44px 44px 32px; }
 .set input { height: 44px; text-align: center; width: 100%; min-width: 0; }
 .check { height: 44px; min-width: 44px; border: 0; border-radius: 8px; background: var(--muted); font-size: 17px; }
 .check.on { background: var(--ok); color: var(--bg); }
@@ -170,11 +173,11 @@ nav.tab a.active {
   height: 44px; border: 0; border-radius: 8px; background: transparent;
   color: var(--muted-fg); font-size: 12px; padding: 0;
 }
-.rpe {
+.quick {
   height: 44px; border: 0; border-radius: 8px; background: var(--muted);
-  color: var(--muted-fg); font-size: 14px; font-weight: 600; padding: 0;
+  color: var(--muted-fg); font-size: 15px; font-weight: 600; padding: 0;
 }
-.rpe.on { color: var(--fg); }
+.quick.on { color: var(--fg); }
 .del { height: 44px; min-width: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--muted-fg); font-size: 20px; padding: 0; }
 .ex-head {
   display: flex; align-items: center; gap: 8px; width: 100%;
@@ -953,6 +956,63 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     return best;
   }
 
+  // ── Быстрый выбор повторений ────────────────────────────────────────────
+  // Кнопка в строке подхода перебирает числа, по которым чаще всего бьют.
+  // «Оптимальные» берём не из головы и не из одной лишь программы: по
+  // настоящему журналу цель и дело расходятся. У трицепса и бицепса цель
+  // 10–12, а записано 8 (28 и 24 раза из 56 и 33). У подтягиваний цель 6–10,
+  // а записано 6 — 45 раз из 69. Поэтому сперва то, что делается на самом
+  // деле, и лишь затем остаток целевого диапазона.
+
+  // Целевые повторения записаны строкой: «8–12», «20», «40–60 сек».
+  function targetRange(exerciseId) {
+    const e = exMeta(exerciseId);
+    const nums = (String((e && e.targetReps) || "").match(/\d+/g) || [])
+      .map(Number).filter(n => n > 0);
+    if (!nums.length) return [];
+    const lo = Math.min.apply(null, nums), hi = Math.max.apply(null, nums);
+    if (lo === hi) return [lo];
+    // Широкий диапазон (секунды планки, 8–15 у отжиманий) шагом в единицу
+    // превратил бы кнопку в десяток нажатий.
+    const step = (hi - lo) > 10 ? 5 : 1;
+    const out = [];
+    for (let v = lo; v <= hi; v += step) out.push(v);
+    if (out[out.length - 1] !== hi) out.push(hi);
+    return out;
+  }
+
+  function quickValues(exerciseId) {
+    const field = exIsTime(exerciseId) ? "sec" : "reps";
+    const seen = {};
+    let total = 0;
+    state.sessions.forEach(s => (s.exercises || []).forEach(e => {
+      if (e.exerciseId !== exerciseId) return;
+      (e.sets || []).forEach(st => {
+        // Только рабочие подходы. Разминка, откат, добивка и негативы нарочно
+        // идут другими числами: по журналу у отжиманий «3 повторения» стоит
+        // пять раз в рабочих и ещё четыре в откатных — вместе это перевалило
+        // порог и тройка влезала третьей кнопкой, хотя рабочие там 8 и 6.
+        if ((st.kind || "work") !== "work") return;
+        const v = num(st[field]);
+        if (v === "" || !(v > 0)) return;
+        seen[v] = (seen[v] || 0) + 1; total++;
+      });
+    }));
+    // Порог: не меньше двух раз и не меньше десятой доли подходов. Одиночная
+    // описка не должна попасть в кнопку и уж тем более встать первой: в журнале
+    // планка однажды записана как «1 секунда».
+    const often = Object.keys(seen).map(Number)
+      .filter(v => seen[v] >= 2 && seen[v] >= total / 10)
+      .sort((a, b) => seen[b] - seen[a] || a - b);
+    const out = [];
+    often.concat(targetRange(exerciseId)).forEach(v => {
+      if (out.indexOf(v) === -1 && out.length < 5) out.push(v);
+    });
+    // Новое упражнение без истории и без цели — хоть что-то осмысленное.
+    if (!out.length) return exIsTime(exerciseId) ? [30, 45, 60] : [8, 10, 12];
+    return out;
+  }
+
   const SET_KINDS = [
     ["warmup",  "разм.",  "разминочный"],
     ["work",    "",       "рабочий"],
@@ -963,7 +1023,10 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
   function kindShort(k) { const f = SET_KINDS.find(x => x[0] === k); return f ? f[1] : ""; }
 
   function newSet(k) {
-    return { id: uid(), kind: k || "work", reps: "", reps2: "", weightKg: "", sec: "", rpe: "", restSec: "", done: false };
+    // Поля `rpe` здесь больше нет: отметку тяжести никто не читал, и за
+    // 532 подхода журнала она не проставлена ни разу. В старых подходах,
+    // если где-то лежит, остаётся и никому не мешает.
+    return { id: uid(), kind: k || "work", reps: "", reps2: "", weightKg: "", sec: "", restSec: "", done: false };
   }
   function newLog(exerciseId, count) {
     return {
@@ -1361,11 +1424,16 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
       const body = isTime
         ? cell("sec", "Секунды")
         : cell("weightKg", "Вес") + (uni ? cell("reps", "Левая") + cell("reps2", "Правая") : cell("reps", "Повторы"));
+      // Кнопка быстрого выбора показывает ровно то, что лежит в поле: это одна
+      // и та же величина, а не вторая запись рядом. Поэтому рассинхрону
+      // неоткуда взяться — блокировать или обнулять нечего.
+      const qf = isTime ? "sec" : "reps";
       return `
         <div class="set ${isTime ? "t" : uni ? "u" : ""}">
           <button class="skind" data-kind="${esc(id)}:${st.id}" title="Тип подхода">${esc(String(n))}</button>
           ${body}
-          <button class="rpe ${st.rpe ? "on" : ""}" data-rpe="${esc(id)}:${st.id}" title="Насколько тяжело">${st.rpe || "·"}</button>
+          <button class="quick ${hasVal(st[qf]) ? "on" : ""}" data-quick="${esc(id)}:${st.id}"
+            title="${isTime ? "Быстрый выбор секунд" : "Быстрый выбор повторений"}">${hasVal(st[qf]) ? esc(String(st[qf])) : "·"}</button>
           <button class="check ${st.done?"on":""}" data-done="${esc(id)}:${st.id}" aria-label="Подход сделан">${st.done?"✓":""}</button>
           ${state.editSets ? `<button class="del" data-del="${esc(id)}:${st.id}" aria-label="Убрать подход">×</button>` : ""}
         </div>`;
@@ -1740,9 +1808,26 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     const log = findLog(date, eid);
     return log ? (log.sets || []).find(x => x.id === sid) || null : null;
   }
-  const RPE_CYCLE = ["", 8, 9, 10, 7, 6];
-
   function bind(root, r) {
+    // Поле ввода и кнопка быстрого выбора показывают ОДНУ величину в двух
+    // видах, а не две записи рядом. Любая правка одного сразу обновляет
+    // другое, поэтому блокировать поле или обнулять кнопку не нужно:
+    // рассинхрону просто неоткуда взяться.
+    const syncSet = (eid, sid, field, value) => {
+      const key = eid + ":" + sid + ":" + field;
+      root.querySelectorAll("input[data-set]").forEach(inp => {
+        if (inp.getAttribute("data-set") === key) inp.value = hasVal(value) ? String(value) : "";
+      });
+    };
+    const syncQuick = (eid, sid, value) => {
+      const key = eid + ":" + sid;
+      root.querySelectorAll("[data-quick]").forEach(b => {
+        if (b.getAttribute("data-quick") !== key) return;
+        b.textContent = hasVal(value) ? String(value) : "·";
+        b.classList.toggle("on", hasVal(value));
+      });
+    };
+
     root.querySelectorAll("[data-go]").forEach(el => el.onclick = () => { location.hash = el.getAttribute("data-go"); });
     root.querySelectorAll("[data-act]").forEach(el => el.onclick = () => act(el.getAttribute("data-act"), r));
     root.querySelectorAll("[data-start]").forEach(el => el.onclick = () => startSession(r.date, el.getAttribute("data-start")));
@@ -1767,15 +1852,28 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
       persist();
     });
 
-    root.querySelectorAll("[data-rpe]").forEach(el => el.onclick = () => {
-      const [eid, sid] = el.getAttribute("data-rpe").split(":");
+    // Быстрый выбор: перебирает числа этого упражнения и пишет их прямо
+    // в поле повторений (у упражнений на время — в поле секунд). Экран не
+    // перерисовывается, иначе на iPhone закрывалась бы клавиатура соседнего
+    // поля — та же причина, что и у отметки ✓.
+    root.querySelectorAll("[data-quick]").forEach(el => el.onclick = () => {
+      const [eid, sid] = el.getAttribute("data-quick").split(":");
       const st = findSet(r.date, eid, sid);
       if (!st) return;
-      const i = RPE_CYCLE.indexOf(st.rpe === "" || st.rpe === undefined ? "" : Number(st.rpe));
-      st.rpe = RPE_CYCLE[(i + 1) % RPE_CYCLE.length];
-      el.textContent = st.rpe || "·";
-      el.classList.toggle("on", !!st.rpe);
-      persist();
+      const isTime = exIsTime(eid), field = isTime ? "sec" : "reps";
+      // Пустое значение замыкает круг: промахнулся — дотыкал до чистого поля,
+      // а не лезешь стирать клавиатурой.
+      const cycle = quickValues(eid).concat([""]);
+      const cur = num(st[field]);
+      const i = cycle.findIndex(v => String(v) === String(cur));
+      const next = cycle[(i + 1) % cycle.length];   // не нашлось — начинаем с первого
+      st[field] = next;
+      syncSet(eid, sid, field, next);
+      // Одностороннее упражнение: обе руки сразу, разницу правишь руками.
+      if (!isTime && exIsUni(eid)) { st.reps2 = next; syncSet(eid, sid, "reps2", next); }
+      syncQuick(eid, sid, next);
+      refreshExHead(r.date, eid);
+      persist(true);
     });
 
     root.querySelectorAll("[data-kind]").forEach(el => el.onclick = () => {
@@ -1820,10 +1918,12 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
           const v = num(el.value);
           st[field] = v;
           if (el.value.trim() !== "" && String(v) !== el.value.trim()) el.value = v === "" ? "" : String(v);
+          if (field === "reps" || field === "sec") syncQuick(eid, sid, v);
           refreshExHead(r.date, eid);
           persist(true);
         } else {
           st[field] = el.value;
+          if (field === "reps" || field === "sec") syncQuick(eid, sid, el.value);
           persist();
         }
       };
@@ -2699,6 +2799,7 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     writeStore: writeStore, snapshotData: snapshotData, migrate: migrate,
     sessionStats: sessionStats, sessionStatus: sessionStatus,
     num: num, prevHint: prevHint, readSnapshots: readSnapshots,
+    quickValues: quickValues, targetRange: targetRange,
     render: render, startRest: startRest, closePastDays: closePastDays,
     counters: function () { return { lastKnownCount: lastKnownCount, myRev: myRev, bulkOk: bulkOk }; },
     setLastKnown: function (v) { lastKnownCount = v; }
