@@ -34,7 +34,15 @@ html[data-theme="light"] {
 }
 * { box-sizing: border-box; }
 html, body {
-  margin: 0; min-height: 100dvh; background: var(--bg); color: var(--fg);
+  margin: 0; min-height: 100dvh; color: var(--fg);
+  /* Фон живёт на странице, а не на колонке. На боку экран шире 430 px,
+     и раньше светящаяся колонка стояла посреди голого тёмного поля —
+     выходили чёрные рамки по краям. `fixed` — чтобы блик не уезжал
+     вверх при прокрутке длинного дня. */
+  background:
+    radial-gradient(780px 360px at 50% -80px, color-mix(in oklab, var(--ok) 26%, transparent), transparent 70%),
+    var(--bg);
+  background-attachment: fixed;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -51,10 +59,9 @@ input, textarea { font: inherit; color: inherit; background: var(--muted); borde
 .shell {
   min-height: 100dvh; max-width: 430px; margin: 0 auto;
   padding: max(12px, env(safe-area-inset-top)) 16px calc(128px + env(safe-area-inset-bottom));
-  background:
-    radial-gradient(780px 360px at 50% -80px, color-mix(in oklab, var(--ok) 26%, transparent), transparent 70%),
-    var(--bg);
 }
+
+
 header { display: flex; align-items: center; justify-content: space-between; }
 .logo { font-family: var(--display); font-size: 28px; letter-spacing: .22em; text-decoration: none; color: inherit; }
 h1 { font-family: var(--display); font-size: 36px; letter-spacing: .04em; margin: 8px 0 12px; font-weight: 600; }
@@ -342,6 +349,22 @@ h1.day-title { font-size: 24px; margin: 4px 0 10px; letter-spacing: 0; }
 .prog-ex:last-child { border-bottom: 0; }
 .prog-ex .del:disabled { opacity: .25; }
 .modal label.muted { font-size: 12px; }
+/* Телефон на боку: широко и низко. Строки подходов на всю ширину
+   превратились бы в растянутую простыню, поэтому колонка остаётся
+   колонкой — но чуть шире, а всё, что съедало высоту под портрет, ужимается:
+   на 390 px высоты 128 px нижнего отступа — треть экрана. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .shell {
+    max-width: 560px;
+    padding: max(8px, env(safe-area-inset-top)) 16px calc(84px + env(safe-area-inset-bottom));
+  }
+  h1 { font-size: 26px; margin: 4px 0 8px; }
+  .logo { font-size: 22px; }
+  nav.tab { max-width: 560px; padding: 6px 8px; }
+  .timer-sheet { max-width: 536px; bottom: calc(86px + env(safe-area-inset-bottom)); }
+  /* Колонка стала 560 px, значит её левый край — 50vw − 280; плюс отступ 16. */
+  .fab-timer { left: max(16px, calc(50vw - 264px)); bottom: calc(44px + env(safe-area-inset-bottom)); }
+}
 </style>
 </head>
 <body>
@@ -1001,11 +1024,16 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     // Порог: не меньше двух раз и не меньше десятой доли подходов. Одиночная
     // описка не должна попасть в кнопку и уж тем более встать первой: в журнале
     // планка однажды записана как «1 секунда».
+    // Порядок — по возрастанию, а не по частоте: круг обходится нажатиями
+    // подряд, и скакать 6 → 10 → 7 неудобно. Целевой диапазон из программы
+    // сюда НЕ подмешивается: у тяги цель «8–12», а по журналу владелец
+    // ставит только 10 и 12 — остальные числа в кнопке лишь удлиняют круг.
     const often = Object.keys(seen).map(Number)
       .filter(v => seen[v] >= 2 && seen[v] >= total / 10)
-      .sort((a, b) => seen[b] - seen[a] || a - b);
+      .sort((a, b) => a - b);
     const out = [];
-    often.concat(targetRange(exerciseId)).forEach(v => {
+    // Цель — запасной путь: пока истории нет, подставить хотя бы её.
+    (often.length ? often : targetRange(exerciseId)).forEach(v => {
       if (out.indexOf(v) === -1 && out.length < 5) out.push(v);
     });
     // Новое упражнение без истории и без цели — хоть что-то осмысленное.
@@ -1463,8 +1491,9 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
       `}
       <details class="more"><summary class="muted">Заметки и описание</summary>
         ${e.notes ? `<p class="muted">${esc(e.notes)}</p>` : ""}
-        <textarea class="note" data-note="${esc(id)}" placeholder="Что было сегодня">${esc(log.note||"")}</textarea>
-        <textarea class="note" data-cue="${esc(id)}" placeholder="Пометка на следующий раз">${esc(log.nextCue||"")}</textarea>
+        <textarea class="note" data-cue="${esc(id)}"
+          placeholder="Заметка — покажу её перед этим упражнением в следующий раз">${esc(log.nextCue||"")}</textarea>
+        ${log.note ? `<p class="muted">Раньше записано: ${esc(log.note)}</p>` : ""}
         <a class="muted" href="#/ex/${encodeURIComponent(id)}">Вся история упражнения →</a>
       </details>
     </div>`;
@@ -1535,7 +1564,7 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
         const rests = use.map(st => num(st.restSec)).filter(v => v !== "" && v > 0);
         const avgRest = rests.length ? Math.round(rests.reduce((a, b) => a + b, 0) / rests.length) : null;
         rows.push({ date: s.date, text: use.map(st => fmtSet(st, isTime)).join("  "),
-                    top: top, note: l.note || "", rest: avgRest });
+                    top: top, note: l.nextCue || l.note || "", rest: avgRest });
       });
     });
     const best = bestSet(id);
@@ -1939,10 +1968,10 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     });
 
     root.querySelectorAll("[data-cue-open]").forEach(el => el.onclick = () => el.classList.toggle("open"));
-    root.querySelectorAll("[data-note]").forEach(el => el.onchange = () => {
-      const log = findLog(r.date, el.getAttribute("data-note"));
-      if (log) { log.note = el.value; persist(true); }
-    });
+    // Заметка у упражнения теперь одна и пишется в nextCue — ту самую, что
+    // всплывает строкой «С прошлого раза». Старое поле note писалось в пустоту:
+    // перед следующей тренировкой его никто не показывал. Данные не трогаем:
+    // старые записи видны в истории, под полем и на экране «Заметки».
     // Пометка на следующий раз больше НЕ копируется в постоянные подсказки:
     // именно это превращало разовую фразу в вечную и плодило двойники.
     root.querySelectorAll("[data-cue]").forEach(el => el.onchange = () => {
@@ -2616,13 +2645,15 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
         </div>
       </div></div>`;
       document.getElementById("stop-rest").onclick = skipRest;
-      document.getElementById("more-min").onclick = () => startRest(60, state.restExId);
+      // Та же мерка, что и у «+30 с»: прибавляем к остатку. Здесь он нулевой —
+      // пауза отзвонила, — поэтому выходит ровно минута.
+      document.getElementById("more-min").onclick = () => startRest(restLeft() + 60, state.restExId);
       return;
     }
 
     if (state.timerPanelOpen) {
       root.innerHTML = renderTimerSheet(left, running);
-      bindTimerSheet(root, left, running);
+      bindTimerSheet(root, running);
       return;
     }
 
@@ -2692,7 +2723,13 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
       </div>`;
   }
 
-  function bindTimerSheet(root, left, running) {
+  // `left` сюда НЕ передаётся нарочно. Тик обновляет только текст на экране
+  // и не перепривязывает обработчики, поэтому значение, пойманное в момент
+  // отрисовки, к моменту нажатия давно устарело. Из-за этого «+30 с» при
+  // оставшихся 1:10 на паузе 3:00 давал 3:30, а «−30 с» — 2:30: время не
+  // прибавлялось к текущему, а отсчитывалось от первоначальной паузы.
+  // Остаток спрашиваем в момент нажатия.
+  function bindTimerSheet(root, running) {
     document.getElementById("close-sheet-btn").onclick = () => {
       state.timerPanelOpen = false;
       state.editPresets = false;
@@ -2701,8 +2738,8 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     const presetStart = b => b.onclick = () => startRest(+b.getAttribute("data-sec"), state.restExId);
 
     if (running) {
-      document.getElementById("plus30").onclick  = () => startRest(left + 30, state.restExId);
-      document.getElementById("minus30").onclick = () => startRest(Math.max(5, left - 30), state.restExId);
+      document.getElementById("plus30").onclick  = () => startRest(restLeft() + 30, state.restExId);
+      document.getElementById("minus30").onclick = () => startRest(Math.max(5, restLeft() - 30), state.restExId);
       document.getElementById("stop-rest").onclick = skipRest;
       root.querySelectorAll("[data-sec]").forEach(presetStart);
       return;
