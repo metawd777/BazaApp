@@ -24,6 +24,9 @@
   /* Раньше здесь стояли IBM Plex Sans и Barlow Condensed, которые файл нигде
      не подгружал: на телефоне всё рисовалось системным шрифтом и Arial Narrow.
      Встраивать шрифты в один файл — плюс 300 КБ, поэтому честно берём системный. */
+  /* Высота нижнего меню без безопасной зоны: от неё считаются полоса отдыха,
+     панель таймера и нижний отступ страницы. */
+  --nav: 60px;
   --display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
 }
 html[data-theme="light"] {
@@ -58,172 +61,172 @@ button:disabled { opacity: .4; }
 input, textarea { font: inherit; color: inherit; background: var(--muted); border: 0; border-radius: 8px; }
 .shell {
   min-height: 100dvh; max-width: 430px; margin: 0 auto;
-  padding: max(12px, env(safe-area-inset-top)) 16px calc(128px + env(safe-area-inset-bottom));
+  padding: max(12px, env(safe-area-inset-top)) 16px calc(var(--nav) + 28px + env(safe-area-inset-bottom));
 }
 
 
-header { display: flex; align-items: center; justify-content: space-between; }
-.logo { font-family: var(--display); font-size: 28px; letter-spacing: .22em; text-decoration: none; color: inherit; }
-h1 { font-family: var(--display); font-size: 36px; letter-spacing: .04em; margin: 8px 0 12px; font-weight: 600; }
-h2 { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted-fg); margin: 18px 0 8px; }
+/* Размеров шрифта шесть: 12, 14, 16, 18, 24 и 40 у таймера. Новый размер не
+   заводить — брать ближайший: набор это проверяет. */
+header { display: flex; align-items: center; gap: 4px; min-height: 44px; margin-bottom: 8px; }
+.logo { font-size: 18px; font-weight: 600; letter-spacing: .22em; }
+h1 { font-size: 24px; line-height: 1.2; margin: 0; font-weight: 700; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+h1.day-title { font-size: 18px; }
+h2 { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted-fg); margin: 18px 0 8px; }
+h3 { font-size: 18px; margin: 0; }
+.i { width: 24px; height: 24px; display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .card { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 14px; }
 .muted { color: var(--muted-fg); font-size: 14px; line-height: 1.5; }
 .row { display: flex; gap: 8px; align-items: center; }
 .btn { min-height: 44px; border: 0; border-radius: 10px; background: var(--fg); color: var(--bg); padding: 0 14px; font-weight: 600; }
+/* Ссылка в виде кнопки: без этого подпись прилипала к верхнему краю. */
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.btn .i { width: 20px; height: 20px; }
+.btn.ico-text { display: inline-flex; align-items: center; gap: 6px; }
 .btn.ghost { background: var(--muted); color: var(--fg); }
 .btn.full { width: 100%; }
 .btn[disabled] { opacity: .4; }
 .grid { display: grid; gap: 8px; }
 .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.cal b { text-align: center; font-size: 11px; color: var(--muted-fg); font-weight: 500; padding: 6px 0; }
+.cal b { text-align: center; font-size: 12px; color: var(--muted-fg); font-weight: 500; padding: 6px 0; }
+/* Рамка только у сегодняшнего дня, заливка — только у тренировок: когда
+   коробка стоит вокруг каждого числа, ритма месяца не видно. */
 .day {
-  min-height: 52px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--card);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  font-size: 15px;
-  position: relative;
-  transition: transform 0.1s ease;
+  min-height: 46px; padding: 0; border: 0; border-radius: 10px; background: transparent;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 16px; line-height: 1.2; position: relative; transition: transform 0.1s ease;
 }
 .day:active { transform: scale(0.95); }
-.day.k0 { background: color-mix(in oklab, var(--ok) 25%, var(--card)); border-color: var(--ok); }
-.day.k1 { background: color-mix(in oklab, var(--warn) 25%, var(--card)); border-color: var(--warn); }
-.day.k2 { background: color-mix(in oklab, var(--acc3) 25%, var(--card)); border-color: var(--acc3); }
-.day.k3 { background: color-mix(in oklab, var(--acc4) 25%, var(--card)); border-color: var(--acc4); }
-.day.kx { background: color-mix(in oklab, var(--muted-fg) 22%, var(--card)); border-color: var(--muted-fg); }
+.day.later { color: var(--muted-fg); }
+.day.k0 { background: color-mix(in oklab, var(--ok) 32%, var(--card)); }
+.day.k1 { background: color-mix(in oklab, var(--warn) 32%, var(--card)); }
+.day.k2 { background: color-mix(in oklab, var(--acc3) 32%, var(--card)); }
+.day.k3 { background: color-mix(in oklab, var(--acc4) 32%, var(--card)); }
+.day.kx { background: color-mix(in oklab, var(--muted-fg) 26%, var(--card)); }
 .day.part::after {
   content: ""; position: absolute; right: 4px; top: 4px;
   width: 6px; height: 6px; border-radius: 50%; background: var(--muted-fg);
 }
-.day.on {
-  outline: 2px solid var(--fg);
-  outline-offset: -2px;
+.day.on { outline: 2px solid var(--fg); outline-offset: -2px; }
+.day .mark { font-size: 12px; font-weight: 700; }
+.start {
+  width: 100%; min-height: 60px; padding: 10px 14px; border: 0; border-radius: 14px;
+  background: var(--muted); text-align: left;
 }
-.day .mark {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--fg);
-}
-.legend {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin-top: 14px;
-  font-size: 12px;
-  color: var(--muted-fg);
-}
-.legend-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.legend-color {
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
-  background: var(--ok);
-  opacity: 0.5;
-}
-.legend-color.warn {
-  background: var(--warn);
-}
+.start b { display: block; font-size: 16px; line-height: 1.3; }
+.start span { display: block; font-size: 14px; line-height: 1.4; color: var(--muted-fg); }
+.start span.old { color: var(--danger); }
+.start.main { background: var(--fg); color: var(--bg); min-height: 68px; }
+.start.main b { font-size: 18px; }
+.start.main span { color: inherit; }
+.starts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.starts > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* Меню — одна сплошная полоса: между отдельными плашками просвечивали
+   куски текста. */
 nav.tab {
-  position: fixed; left: 0; right: 0; z-index: 30;
-  bottom: calc(0px + env(safe-area-inset-bottom));
-  width: 100%;
-  max-width: 430px;
-  margin: 0 auto;
-  padding: 8px 8px;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+  height: calc(var(--nav) + env(safe-area-inset-bottom));
+  padding: 0 max(8px, calc(50vw - 215px)) env(safe-area-inset-bottom);
   display: grid; grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  background: transparent;
+  background: var(--card); border-top: 1px solid var(--border);
 }
 nav.tab a {
-  display: flex; align-items: center; justify-content: center;
-  min-height: 52px;
-  border-radius: 14px;
-  background: var(--card);
-  box-shadow: var(--shadow);
-  text-align: center;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  color: var(--muted-fg);
-  text-decoration: none;
-  transition: transform 0.1s ease;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  min-height: 44px; font-size: 12px; font-weight: 600; line-height: 1.2;
+  color: var(--muted-fg); text-decoration: none;
 }
-nav.tab a:active { transform: scale(0.97); }
-nav.tab a.active {
-  background: var(--fg);
-  color: var(--bg);
-}
+nav.tab a:active { opacity: .6; }
+nav.tab a.active { color: var(--ok); }
 .sets { display: grid; gap: 6px; margin-top: 8px; }
-/* Четвёртая колонка — кнопка быстрого выбора повторений. Была 38 px, пока
-   держала отметку тяжести, которой за 532 подхода не воспользовались ни разу.
-   Теперь по ней бьют каждый подход, поэтому 44 px, как велит правило. */
-.set { display: grid; grid-template-columns: 42px 1fr 1fr 44px 44px; gap: 5px; align-items: center; }
-.set.u { grid-template-columns: 42px 1fr .85fr .85fr 44px 44px; }
-.set.t { grid-template-columns: 42px 1fr 44px 44px; }
-.sets:has(.del) .set { grid-template-columns: 42px 1fr 1fr 44px 44px 32px; }
-.sets:has(.del) .set.u { grid-template-columns: 42px 1fr .85fr .85fr 44px 44px 32px; }
-.sets:has(.del) .set.t { grid-template-columns: 42px 1fr 44px 44px 32px; }
+/* Быстрый выбор повторений больше не колонка, повторявшая поле, а строка
+   под текущим подходом: числа видны сразу, полям достаётся вся ширина. */
+.set { display: grid; grid-template-columns: 42px 1fr 1fr 44px; gap: 5px; align-items: center; }
+.set.u { grid-template-columns: 42px 1fr .85fr .85fr 44px; }
+.set.t { grid-template-columns: 42px 1fr 44px; }
+.sets:has(.del) .set { grid-template-columns: 42px 1fr 1fr 44px 32px; }
+.sets:has(.del) .set.u { grid-template-columns: 42px 1fr .85fr .85fr 44px 32px; }
+.sets:has(.del) .set.t { grid-template-columns: 42px 1fr 44px 32px; }
+.quicks { display: none; gap: 5px; margin: 5px 49px 0 47px; }
+.sline.cur { background: color-mix(in oklab, var(--ok) 16%, var(--card)); border-radius: 12px; margin: 0 -7px; padding: 7px; }
+.sline { scroll-margin: 12px 0 calc(152px + env(safe-area-inset-bottom)); }
+.sline.cur .quicks { display: flex; }
+.sline.cur .skind { color: var(--fg); font-weight: 700; }
+.sline.cur .check:not(.on) { box-shadow: inset 0 0 0 2px var(--ok); }
 .set input { height: 44px; text-align: center; width: 100%; min-width: 0; }
-.check { height: 44px; min-width: 44px; border: 0; border-radius: 8px; background: var(--muted); font-size: 17px; }
+.check { height: 44px; min-width: 44px; border: 0; border-radius: 8px; background: var(--muted); font-size: 16px; }
 .check.on { background: var(--ok); color: var(--bg); }
 .skind {
   height: 44px; border: 0; border-radius: 8px; background: transparent;
   color: var(--muted-fg); font-size: 12px; padding: 0;
 }
 .quick {
-  height: 44px; border: 0; border-radius: 8px; background: var(--muted);
-  color: var(--muted-fg); font-size: 15px; font-weight: 600; padding: 0;
+  flex: 1; min-width: 44px; height: 44px; border: 0; border-radius: 8px; background: var(--muted);
+  color: var(--fg); font-size: 16px; font-weight: 600; padding: 0;
 }
-.quick.on { color: var(--fg); }
-.del { height: 44px; min-width: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--muted-fg); font-size: 20px; padding: 0; }
+.quick.on { box-shadow: inset 0 0 0 2px var(--ok); }
+.del { height: 44px; min-width: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--muted-fg); font-size: 18px; padding: 0; }
 .ex-head {
   display: flex; align-items: center; gap: 8px; width: 100%;
   border: 0; background: transparent; text-align: left; min-height: 48px; padding: 0;
 }
-h1.day-title { font-size: 24px; margin: 4px 0 10px; letter-spacing: 0; }
 /* Подсказка с прошлого раза бывает в пять строк и отжимает поля подходов
    под сгиб. Показываем две строки, остальное — по касанию. */
 .cue {
-  margin-top: 8px; padding: 8px 10px; border-radius: 8px; width: 100%;
+  margin-top: 8px; padding: 12px 10px; border-radius: 8px; width: 100%; min-height: 44px;
   background: color-mix(in oklab, var(--ok) 14%, var(--muted));
   color: var(--fg); border: 0; text-align: left;
   font-size: 14px; line-height: 1.45;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2;
-  overflow: hidden; max-height: 57px;
+  overflow: hidden; max-height: 65px;
 }
 .cue.open { -webkit-line-clamp: unset; display: block; max-height: none; }
-.more { margin-top: 12px; }
-.more summary { min-height: 32px; display: flex; align-items: center; font-size: 14px; }
+.more { margin-top: 4px; }
+.more summary { min-height: 44px; display: flex; align-items: center; font-size: 14px; }
 .banner {
   position: sticky; top: 0; z-index: 80;
   background: var(--warn); color: #fff;
-  padding: 10px 16px; font-size: 13px; line-height: 1.4; text-align: center;
+  padding: 10px 16px; font-size: 14px; line-height: 1.4; text-align: center;
 }
 .hist { display: grid; gap: 6px; }
 .hist-row { display: grid; grid-template-columns: 58px 1fr; gap: 8px; align-items: baseline; font-size: 14px; }
 .spark { display: flex; align-items: flex-end; gap: 3px; height: 72px; margin: 8px 0 4px; }
-.spark i { flex: 1; background: var(--ok); border-radius: 2px 2px 0 0; min-height: 2px; display: block; }
+.spark i { flex: 1; min-width: 0; background: var(--ok); border-radius: 3px 3px 0 0; min-height: 2px; display: block; position: relative; }
+.spark.num { margin-top: 26px; gap: 4px; }
+.spark.num i::before {
+  content: attr(data-n); position: absolute; top: -18px; left: -6px; right: -6px;
+  text-align: center; font-size: 12px; line-height: 16px; font-style: normal; color: var(--muted-fg);
+}
+.spark i.dim, .spark-key.dim { background: color-mix(in oklab, var(--ok) 45%, var(--card)); }
+.spark i.none { background: var(--border); }
+.spark-key { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--ok); }
+.spark-ends { display: flex; justify-content: space-between; }
+.bests { display: flex; gap: 10px; }
+.bests .card { flex: 1; }
+.note-card { padding: 4px 14px 6px; margin-bottom: 10px; }
+.note-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; }
+.note-head a, .note-head b { flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; font-size: 16px; font-weight: 700; color: inherit; text-decoration: none; }
+/* Правка — касанием по самому тексту, поэтому строка целиком кнопка. */
+.note-row {
+  display: block; width: 100%; min-height: 44px; padding: 0 0 10px; border: 0; background: transparent;
+  text-align: left; font-size: 16px; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere;
+  user-select: none; -webkit-user-select: none;
+}
+.note-row.old { border-top: 1px solid var(--border); padding: 10px 0; }
+.note-row .muted { display: block; }
+.note-more { width: 100%; min-height: 44px; border: 0; background: transparent; text-align: left; padding: 0; }
 .pick-row {
   display: flex; align-items: center; gap: 10px; width: 100%;
   min-height: 48px; border: 0; background: transparent; text-align: left;
   border-bottom: 1px solid var(--border); padding: 4px 0;
 }
 .chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); gap: 6px; }
+/* Подписи разной длины: в равных колонках «Изолированное» вылезало за край. */
+.chips.wrap { display: flex; flex-wrap: wrap; }
+.chips.wrap .btn { flex: 1 1 auto; }
 .chip {
   background: #2f3a2c;
   background: color-mix(in oklab, var(--ok) 18%, var(--muted));
   height: 48px; border: 0; border-radius: 8px;
-  font-family: var(--display); font-size: 20px;
+  font-family: var(--display); font-size: 18px;
 }
 .alert {
   position: fixed; inset: 0; z-index: 60;
@@ -232,57 +235,42 @@ h1.day-title { font-size: 24px; margin: 4px 0 10px; letter-spacing: 0; }
   backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px;
 }
 .alert .box { width: min(400px, 100%); background: var(--card); color: var(--fg); border-radius: 18px; padding: 22px; box-shadow: var(--shadow); }
-.big { font-family: var(--display); font-size: 42px; margin: 6px 0 12px; }
+.big { font-family: var(--display); font-size: 40px; margin: 6px 0 12px; }
 .hidden { display: none !important; }
-.ico { width: 44px; height: 44px; border: 0; background: transparent; color: var(--muted-fg); font-size: 18px; }
+.ico { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; color: var(--muted-fg); }
+header .ico:last-child { margin-right: -10px; }
+header .ico:first-child { margin-left: -12px; }
 .ex { margin-bottom: 10px; }
-.ex h3 { margin: 0; font-size: 18px; }
 .note { width: 100%; min-height: 44px; padding: 10px; margin-top: 8px; }
 .kind {
   display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
   background: #3d5a3a;
   background: color-mix(in oklab, var(--ok) 25%, var(--muted));
 }
-/* Плавающая кнопка таймера */
-/* Слева, а не справа: справа идёт колонка ✓, и круглая кнопка накрывала
-   самый нажимаемый элемент экрана. */
-.fab-timer {
-  position: fixed;
-  z-index: 45;
-  left: max(16px, calc(50vw - 199px));
-  bottom: calc(70px + env(safe-area-inset-bottom));
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--card);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.3), var(--shadow);
-  border: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24px;
-  cursor: pointer;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-  user-select: none;
-  -webkit-user-select: none;
+/* Отдых — полоса над нижним меню. Круглая кнопка накрывала названия и
+   кнопки на каждом экране, а −30/+30 были спрятаны за ней. */
+.rest-bar {
+  position: fixed; z-index: 45; left: 0; right: 0;
+  bottom: calc(var(--nav) + env(safe-area-inset-bottom));
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px max(8px, calc(50vw - 207px));
+  background: var(--card); border-top: 1px solid var(--border);
 }
-.fab-timer:active { transform: scale(0.92); }
-.fab-timer.running {
-  background: var(--fg);
-  color: var(--bg);
-  font-size: 14px;
-  font-weight: 700;
-  flex-direction: column;
-  line-height: 1.2;
+.rest-bar .btn { padding: 0 12px; }
+.rest-line { position: absolute; left: 0; top: -1px; height: 3px; background: var(--ok); }
+.rest-time {
+  flex: 1; min-width: 0; min-height: 44px; border: 0; background: transparent;
+  text-align: left; padding: 0 0 0 8px;
 }
-.fab-timer .timer-icon { font-size: 26px; }
-.fab-timer .timer-value { font-size: 12px; font-weight: 700; letter-spacing: 0.5px; }
+.rest-time b { display: block; font-size: 24px; line-height: 26px; font-variant-numeric: tabular-nums; }
+.rest-time span { display: block; font-size: 12px; line-height: 16px; color: var(--muted-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.resting .shell { padding-bottom: calc(var(--nav) + 89px + env(safe-area-inset-bottom)); }
 .timer-sheet {
   position: fixed;
   z-index: 46;
   left: 12px;
   right: 12px;
-  bottom: calc(130px + env(safe-area-inset-bottom));
+  bottom: calc(var(--nav) + 8px + env(safe-area-inset-bottom));
   max-width: 406px;
   margin: 0 auto;
   background: var(--card);
@@ -299,8 +287,8 @@ h1.day-title { font-size: 24px; margin: 4px 0 10px; letter-spacing: 0; }
   position: absolute;
   top: 8px;
   right: 8px;
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   background: var(--muted);
   border: none;
@@ -339,7 +327,7 @@ h1.day-title { font-size: 24px; margin: 4px 0 10px; letter-spacing: 0; }
   padding: 20px;
   box-shadow: var(--shadow);
 }
-.modal .box h2 { margin-top: 0; }
+.modal .box h2 { margin: 0 0 12px; font-size: 18px; letter-spacing: 0; text-transform: none; color: var(--fg); }
 .modal .btn-row {
   display: flex;
   gap: 8px;
@@ -349,31 +337,41 @@ h1.day-title { font-size: 24px; margin: 4px 0 10px; letter-spacing: 0; }
 .prog-ex:last-child { border-bottom: 0; }
 .prog-ex .del:disabled { opacity: .25; }
 .modal label.muted { font-size: 12px; }
+.plan { list-style: none; margin: 8px 0 0; padding: 0; }
+.plan li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.plan li .muted { white-space: nowrap; }
+.all summary { display: flex; justify-content: space-between; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; }
+.all { padding: 4px 14px; margin-top: 12px; }
+.all[open] { padding-bottom: 14px; }
 /* Телефон на боку: широко и низко. Строки подходов на всю ширину
    превратились бы в растянутую простыню, поэтому колонка остаётся
-   колонкой — но чуть шире, а всё, что съедало высоту под портрет, ужимается:
-   на 390 px высоты 128 px нижнего отступа — треть экрана. */
+   колонкой — но чуть шире, а меню ниже: значок и подпись в одну строку. */
 @media (orientation: landscape) and (max-height: 540px) {
-  .shell {
-    max-width: 560px;
-    padding: max(8px, env(safe-area-inset-top)) 16px calc(84px + env(safe-area-inset-bottom));
-  }
-  h1 { font-size: 26px; margin: 4px 0 8px; }
-  .logo { font-size: 22px; }
-  nav.tab { max-width: 560px; padding: 6px 8px; }
-  .timer-sheet { max-width: 536px; bottom: calc(86px + env(safe-area-inset-bottom)); }
-  /* Колонка стала 560 px, значит её левый край — 50vw − 280; плюс отступ 16. */
-  .fab-timer { left: max(16px, calc(50vw - 264px)); bottom: calc(44px + env(safe-area-inset-bottom)); }
+  :root { --nav: 48px; }
+  .shell { max-width: 560px; padding-top: max(8px, env(safe-area-inset-top)); }
+  nav.tab { padding-left: max(8px, calc(50vw - 280px)); padding-right: max(8px, calc(50vw - 280px)); }
+  nav.tab a { flex-direction: row; gap: 6px; }
+  .timer-sheet { max-width: 536px; }
+  .rest-bar { padding-left: max(8px, calc(50vw - 272px)); padding-right: max(8px, calc(50vw - 272px)); }
 }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></symbol>
+<symbol id="i-day" viewBox="0 0 24 24"><path d="M3 12h18M6 7v10M18 7v10M3 9.5v5M21 9.5v5"/></symbol>
+<symbol id="i-pro" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5"/></symbol>
+<symbol id="i-notes" viewBox="0 0 24 24"><path d="M6 4h12v16H6zM9 9h6M9 13h6"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10.4 3.5h3.2l.5 2.4 1.7.7 2-1.4 2.3 2.3-1.4 2 .7 1.7 2.4.5v3.2l-2.4.5-.7 1.7 1.4 2-2.3 2.3-2-1.4-1.7.7-.5 2.4h-3.2l-.5-2.4-1.7-.7-2 1.4-2.3-2.3 1.4-2-.7-1.7-2.4-.5v-3.2l2.4-.5.7-1.7-1.4-2 2.3-2.3 2 1.4 1.7-.7z" transform="translate(.84 .84) scale(.93)"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5.5L8 12l6.5 6.5"/></symbol>
+<symbol id="i-rest" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7"/><path d="M12 9.5v4M10 3h4M12 3v3.5"/></symbol>
+</defs></svg>
 <div class="shell" id="app"></div>
 <nav class="tab">
-  <a href="#/" id="n-cal">Календарь</a>
-  <a href="#/train" id="n-day">Тренировка</a>
-  <a href="#/program" id="n-pro">Программа</a>
-  <a href="#/notes" id="n-notes">Заметки</a>
+  <a href="#/" id="n-cal"><svg class="i"><use href="#i-cal"/></svg>Календарь</a>
+  <a href="#/train" id="n-day"><svg class="i"><use href="#i-day"/></svg>Тренировка</a>
+  <a href="#/program" id="n-pro"><svg class="i"><use href="#i-pro"/></svg>Программа</a>
+  <a href="#/notes" id="n-notes"><svg class="i"><use href="#i-notes"/></svg>Заметки</a>
 </nav>
 <div id="timer-root"></div>
 <div id="program-modal" class="modal hidden"></div>
@@ -560,7 +558,7 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
   const DEFAULTS = {
     sessions: [], programs: [], exercises: [], cues: {},
     theme: "auto", restPresets: [45, 120, 150, 180, 210],
-    soundOn: true, vibrateOn: true, chimeId: "bell",
+    soundOn: true, vibrateOn: true, silentOk: false, chimeId: "bell",
     lastExport: null, schemaVersion: SCHEMA
   };
 
@@ -731,6 +729,7 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     restPresets: saved.restPresets,
     soundOn: saved.soundOn !== false,
     vibrateOn: saved.vibrateOn !== false,
+    silentOk: saved.silentOk === true,
     chimeId: (saved.chimeId && saved.chimeId !== "default") ? saved.chimeId : "bell",
     lastExport: saved.lastExport || null,
     cal: parseIso(today()),
@@ -748,6 +747,9 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     editSets: false,
     restSetId: null,
     restDate: null,
+    curSet: null,
+    allEx: false,
+    openNotes: {},
   };
 
   function snapshotData() {
@@ -760,6 +762,7 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
       restPresets: state.restPresets,
       soundOn: state.soundOn,
       vibrateOn: state.vibrateOn,
+      silentOk: state.silentOk,
       chimeId: state.chimeId,
       lastExport: state.lastExport,
       schemaVersion: SCHEMA,
@@ -905,6 +908,25 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     if (n === "" || n === null || n === undefined) return "";
     return String(Math.round(n * 100) / 100).replace(".", ",");
   }
+  // «15 дек», а для прошлых лет — «15 дек 2026».
+  const MON = ["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+  function fmtDay(dateStr) {
+    const d = parseIso(dateStr);
+    if (isNaN(d)) return String(dateStr);
+    return d.getDate() + " " + MON[d.getMonth()] +
+      (d.getFullYear() === new Date().getFullYear() ? "" : " " + d.getFullYear());
+  }
+  function fmtTimes(n) {
+    const few = n % 10 >= 2 && n % 10 <= 4 && !(n % 100 >= 12 && n % 100 <= 14);
+    return fmtNum(n) + (few ? " раза" : " раз");
+  }
+  function plural(n, one, few, many) {
+    const a = n % 10, b = n % 100;
+    return n + " " + (a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && !(b >= 12 && b <= 14) ? few : many);
+  }
+  function fmtAgo(n) {
+    return n <= 0 ? "сегодня" : n === 1 ? "вчера" : plural(n, "день", "дня", "дней") + " назад";
+  }
   function daysAgo(dateStr) {
     return Math.round((parseIso(today()) - parseIso(dateStr)) / 86400000);
   }
@@ -962,21 +984,51 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     const use = work.length ? work : p.sets;
     return { date: p.date, text: use.map(st => fmtSet(st, isTime)).join("  ") };
   }
-  function bestSet(exerciseId) {
-    let best = null;
+  // Лучший подход отдельно с весом и без: 8 раз без веса и 5 кг × 6 — разные
+  // достижения, и одно не отменяет другое. При равенстве берём свежий.
+  function bestSets(exerciseId) {
     const isTime = exIsTime(exerciseId);
+    const best = { weighted: null, plain: null };
     state.sessions.forEach(s => {
       (s.exercises || []).forEach(e => {
-        if (e.exerciseId !== exerciseId) return;
+        if (e.exerciseId !== exerciseId || e.skipped) return;
         (e.sets || []).forEach(st => {
-          if (st.kind === "warmup" || !setFilled(st)) return;
-          const w = num(st.weightKg) || 0, r = num(st.reps) || 0;
-          const score = isTime ? (num(st.sec) || 0) : (w > 0 ? w * 1000 + r : r);
-          if (!best || score > best.score) best = { score: score, st: st, date: s.date };
+          if (st.kind === "warmup") return;
+          const w = num(st.weightKg) || 0, r = num(st.reps) || num(st.reps2) || 0;
+          const v = isTime ? (num(st.sec) || 0) : r;
+          if (!(v > 0)) return;
+          const slot = !isTime && w > 0 ? "weighted" : "plain";
+          const score = slot === "weighted" ? w * 1000 + r : v;
+          const b = best[slot];
+          if (!b || score > b.score || (score === b.score && s.date > b.date)) {
+            best[slot] = { score: score, st: st, date: s.date };
+          }
         });
       });
     });
     return best;
+  }
+
+  // Подходы одной строкой: вес пишется один раз на группу — «5 кг × 6 6 6 2».
+  function fmtSets(sets, isTime) {
+    if (isTime) return sets.map(st => fmtSet(st, true)).join("  ");
+    const groups = [];
+    sets.forEach(st => {
+      const w = num(st.weightKg) || 0;
+      const reps = fmtSet({ reps: st.reps, reps2: st.reps2 }, false);
+      const last = groups[groups.length - 1];
+      if (last && last.w === w) last.reps.push(reps); else groups.push({ w: w, reps: [reps] });
+    });
+    return groups.map((g, i) => (g.w > 0 ? fmtNum(g.w) + " кг × " : i ? "без веса " : "") + g.reps.join(" ")).join(", ");
+  }
+
+  // Средняя пауза упражнения. Паузы короче половины положенной не считаются:
+  // это галочка, поставленная с опозданием, а не отдых. 15.12 из-за одной
+  // записи в 5 секунд среднее выходило 2:00 вместо 2:58. Сами записи целы.
+  function restAverage(exerciseId, sets) {
+    const floor = exRest(exerciseId, "work") / 2;
+    const rests = sets.map(st => num(st.restSec)).filter(v => v !== "" && v >= floor);
+    return rests.length ? Math.round(rests.reduce((a, b) => a + b, 0) / rests.length) : null;
   }
 
   // ── Быстрый выбор повторений ────────────────────────────────────────────
@@ -1004,7 +1056,7 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     return out;
   }
 
-  function quickValues(exerciseId) {
+  function quickValues(exerciseId, kind) {
     const field = exIsTime(exerciseId) ? "sec" : "reps";
     const seen = {};
     let total = 0;
@@ -1015,7 +1067,7 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
         // идут другими числами: по журналу у отжиманий «3 повторения» стоит
         // пять раз в рабочих и ещё четыре в откатных — вместе это перевалило
         // порог и тройка влезала третьей кнопкой, хотя рабочие там 8 и 6.
-        if ((st.kind || "work") !== "work") return;
+        if ((st.kind || "work") !== (kind || "work")) return;
         const v = num(st[field]);
         if (v === "" || !(v > 0)) return;
         seen[v] = (seen[v] || 0) + 1; total++;
@@ -1041,6 +1093,74 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     return out;
   }
 
+  // На строке помещаются три кнопки. Чисел больше — берём окно вокруг того,
+  // что было в этом подходе в прошлый раз, а без истории — края и середину.
+  // У разминки числа свои: рабочие 6–8 там не нужны, если разминка всегда 3.
+  function quickThree(exerciseId, near, kind) {
+    const all = quickValues(exerciseId, kind === "warmup" ? kind : "work");
+    if (all.length <= 3) return all;
+    const n = num(near);
+    if (n === "") return [all[0], all[Math.floor(all.length / 2)], all[all.length - 1]];
+    let best = 0;
+    all.forEach((v, i) => { if (Math.abs(v - n) < Math.abs(all[best] - n)) best = i; });
+    const from = Math.max(0, Math.min(all.length - 3, best - 1));
+    return all.slice(from, from + 3);
+  }
+
+  function setFields(exerciseId) {
+    if (exIsTime(exerciseId)) return ["sec"];
+    return exIsUni(exerciseId) ? ["weightKg", "reps", "reps2"] : ["weightKg", "reps"];
+  }
+
+  // Серые подсказки в полях. Галочка записывает ровно их, поэтому и показ,
+  // и запись берут числа отсюда: разойтись им нельзя.
+  // Взял сегодня другой вес — следующие подходы предлагают уже его, иначе
+  // галочка молча записала бы прошлый вес, которого сегодня не было.
+  function setHints(log, date) {
+    const prev = prevLog(log.exerciseId, date);
+    const old = prev ? prev.sets : [];
+    const warm = old.filter(x => x.kind === "warmup"), work = old.filter(x => x.kind !== "warmup");
+    const all = ["weightKg", "reps", "reps2", "sec"], out = {};
+    let wi = 0, ki = 0, swap = null, before = null;
+    (log.sets || []).forEach(st => {
+      const isWarm = st.kind === "warmup";
+      const ref = isWarm ? warm[wi++] : (work[ki++] || before);
+      const h = { known: !!ref };
+      all.forEach(f => { h[f] = ref && hasVal(ref[f]) ? num(ref[f]) : ""; });
+      if (!isWarm) {
+        if (hasVal(st.weightKg) || st.done) {
+          const w = num(st.weightKg) || 0;
+          swap = w !== (h.weightKg || 0) ? w : null;
+        }
+        if (swap !== null && ref) h.weightKg = swap;
+        if (setFilled(st) || h.known) {
+          before = {};
+          all.forEach(f => { before[f] = hasVal(st[f]) ? num(st[f]) : (st.done ? "" : h[f]); });
+        }
+      }
+      if (!h.weightKg) h.weightKg = "";          // ноль и пусто — одно: без веса
+      out[st.id] = h;
+    });
+    return out;
+  }
+  function hintText(st, h, f) {
+    if (f === "weightKg") return !st.done && hasVal(h[f]) ? fmtNum(h[f]) : (h.known || st.done ? "без веса" : "кг");
+    return !st.done && hasVal(h[f]) ? fmtNum(h[f]) : (f === "sec" ? "сек" : "раз");
+  }
+  // Текущий подход — следующий за последним отмеченным; тронул поле другого —
+  // текущим становится он.
+  function currentSetId(log) {
+    const sets = log.sets || [];
+    if (sets.some(x => x.id === state.curSet)) return state.curSet;
+    let last = -1;
+    sets.forEach((x, i) => { if (x.done) last = i; });
+    const next = sets[last + 1] || sets.find(x => !x.done && x.kind !== "warmup");
+    return next ? next.id : null;
+  }
+  // Что галочка подставила сама. Снял галочку — подставленное уходит обратно
+  // в подсказку. Живёт только в памяти: это отмена промаха, а не данные.
+  const autoPut = {};
+
   const SET_KINDS = [
     ["warmup",  "разм.",  "разминочный"],
     ["work",    "",       "рабочий"],
@@ -1056,23 +1176,33 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     // если где-то лежит, остаётся и никому не мешает.
     return { id: uid(), kind: k || "work", reps: "", reps2: "", weightKg: "", sec: "", restSec: "", done: false };
   }
-  function newLog(exerciseId, count) {
+  // Подходов — столько, сколько было в прошлый раз, но не меньше плана.
+  // Лишний пустой ряд уйдёт сам при закрытии дня.
+  function newLog(exerciseId, count, date) {
+    const prev = prevLog(exerciseId, date);
+    const kinds = prev ? prev.sets.filter(x => x.kind !== "warmup").map(x => x.kind || "work") : [];
+    while (kinds.length < (count || 3)) kinds.push("work");
     return {
       exerciseId: exerciseId,
       skipped: false,
       note: "",
       nextCue: "",
-      sets: [newSet("warmup")].concat(Array.from({ length: count || 3 }, () => newSet("work")))
+      sets: [newSet("warmup")].concat(kinds.map(k => newSet(k)))
     };
   }
-  function emptyLogs(kind) {
+  function emptyLogs(kind, date) {
     const p = prog(kind);
     if (!p) return [];
-    return p.exercises.map(e => newLog(e.id, e.targetSetCount || 3));
+    return p.exercises.map(e => newLog(e.id, e.targetSetCount || 3, date));
   }
 
+  // Начать можно и с главного экрана: тогда сразу переходим в этот день.
+  function showDay(date) {
+    if (route().name === "day") render();
+    else location.hash = "#/day/" + date;
+  }
   function startSession(date, kind) {
-    if (sessionByDate(date)) return;
+    if (sessionByDate(date)) { showDay(date); return; }
     // Пометку «в след. раз» с прошлой тренировки больше не копируем в новую:
     // именно это копирование плодило по две версии одной заметки, которые
     // потом расходились. Теперь прошлая пометка просто показывается рядом.
@@ -1082,21 +1212,29 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
       kind: kind,
       startedAt: date === today() ? Date.now() : null,
       notes: "",
-      exercises: emptyLogs(kind)
+      exercises: emptyLogs(kind, date)
     });
+    // Первое упражнение раскрыто сразу: с него и начинают.
+    const first = state.sessions[state.sessions.length - 1].exercises[0];
+    state.openEx = first ? first.exerciseId : null;
+    state.curSet = null;
     lastKnownCount = state.sessions.length;
     persist(true);
-    render();
+    showDay(date);
   }
 
   // Пометка с прошлого раза — читается из журнала, не дублируется в новый день.
+  // Берём самую свежую запись из обоих полей. До 18.12 заметки часто писались
+  // в `note` («Что было»); если смотреть один `nextCue`, вместо декабрьской
+  // заметки всплывала ноябрьская.
   function carriedCue(exerciseId, beforeDate) {
     const list = state.sessions
       .filter(s => !beforeDate || s.date < beforeDate)
       .sort((a, b) => b.date.localeCompare(a.date));
     for (const s of list) {
       const log = (s.exercises || []).find(e => e.exerciseId === exerciseId);
-      if (log && log.nextCue) return { date: s.date, text: log.nextCue };
+      const text = log && (String(log.nextCue || "").trim() || String(log.note || "").trim());
+      if (text) return { date: s.date, text: text };
     }
     return null;
   }
@@ -1180,6 +1318,41 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
   };
   function chime() { return CHIMES[state.chimeId] || CHIMES.bell; }
 
+  // Беззвучный режим айфона глушит сигнал. «playback» его обходит, но ставит
+  // на паузу чужую музыку, поэтому включается только настройкой и только на
+  // время самого сигнала.
+  function loudMode(on) {
+    const a = navigator.audioSession;
+    if (!a) return;
+    const want = on && state.silentOk ? "playback" : "auto";
+    try { if (a.type !== want) a.type = want; } catch (e) {}
+  }
+
+  // Экран не гаснет, пока идёт отдых. Кончился отдых — отпускаем, чтобы
+  // забытый на скамье телефон не светил до разрядки. Свернул приложение —
+  // система снимает блокировку сама, при возврате просим заново.
+  let wake = null, wakeWant = false, wakeBusy = false;
+  function holdScreen(on) {
+    wakeWant = on;
+    if (!("wakeLock" in navigator)) return;
+    if (!on) {
+      const w = wake; wake = null;
+      if (w) w.release().catch(() => {});
+      return;
+    }
+    if (wake || wakeBusy || document.visibilityState !== "visible") return;
+    wakeBusy = true;
+    navigator.wakeLock.request("screen").then(w => {
+      wakeBusy = false;
+      if (!wakeWant) { w.release().catch(() => {}); return; }
+      wake = w;
+      w.addEventListener("release", () => { if (wake === w) wake = null; });
+    }).catch(() => { wakeBusy = false; });
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && restLeft() > 0) holdScreen(true);
+  });
+
   function playAlarm() {
     if (!actx) return 0;
     return chime().play(actx.currentTime + 0.02);
@@ -1197,7 +1370,9 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     stopChime();
     const prev = state.chimeId;
     state.chimeId = id;
-    if (actx) chime().play(actx.currentTime + 0.02);
+    loudMode(true);
+    const len = actx ? chime().play(actx.currentTime + 0.02) : 0;
+    loopH = setTimeout(() => loudMode(false), Math.round((len || 1.8) * 1000) + 300);
     state.chimeId = prev;
   }
   function buzz(pattern) {
@@ -1208,6 +1383,7 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     looping = false;
     if (loopH) { clearTimeout(loopH); loopH = 0; }
     live.splice(0).forEach(o => { try { o.stop(); } catch(e) {} });
+    loudMode(false);
     try { navigator.vibrate && navigator.vibrate(0); } catch (e) {}
   }
   // Сигнал звучит ограниченное число раз и замолкает сам.
@@ -1217,25 +1393,29 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     unlock();
     stopChime();
     looping = true;
+    if (state.soundOn) loudMode(true);
     let left = ALARM_CYCLES;
     const once = () => {
       if (!looping) return;
       const len = state.soundOn ? playAlarm() : 0;
       buzz([280, 90, 520, 140, 700]);
       if (--left > 0) loopH = setTimeout(once, Math.round((len || 1.8) * 1000) + 180);
-      else looping = false;
+      else { looping = false; loopH = setTimeout(() => loudMode(false), Math.round((len || 1.8) * 1000) + 300); }
     };
     once();
   }
 
-  function startRest(sec, exId) {
+  // keep — тот же отдых, поменялась только длительность (−30, +30, +1 мин).
+  // Начало не сдвигаем: иначе в журнал шла пауза от последнего нажатия,
+  // а не от подхода.
+  function startRest(sec, exId, keep) {
     unlock();
     stopChime();
     rang = false;
     warned = false;
     state.restFor = Math.max(5, Math.min(1800, Math.round(sec)));
     state.restUntil = Date.now() + state.restFor * 1000;
-    state.restStarted = Date.now();
+    if (!keep || !state.restStarted) state.restStarted = Date.now();
     state.restExId = exId || null;
     saveRest();
     renderTimer();
@@ -1245,6 +1425,7 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     closeRest();
     state.restUntil = 0;
     state.restFor = 0;
+    state.restStarted = 0;
     state.restExId = null;
     rang = false;
     warned = false;
@@ -1280,6 +1461,63 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
   }
 
   // VIEWS
+  // Тренировка, в которой что-то записано. День, начатый случайно и
+  // оставленный пустым, не должен становиться «последней тренировкой».
+  function isReal(s) { return sessionStats(s).sets > 0 || !!String(s.notes || "").trim(); }
+  function lastOf(kind) {
+    return state.sessions.filter(s => s.kind === kind && s.date <= today() && isReal(s))
+      .sort((a, b) => b.date.localeCompare(a.date))[0] || null;
+  }
+
+  // Верх главного экрана: начать тренировку одним касанием. Крупно — та, что
+  // делалась последней: с октября по декабрь все восемь были одной программой.
+  // Остальные рядом, с давностью: у низа тела так незаметно выпало три месяца.
+  // Шапка у всех экранов одна: назад (если есть куда), название, шестерёнка.
+  function icon(id) { return `<svg class="i" aria-hidden="true"><use href="#i-${id}"/></svg>`; }
+  function topBar(title, o) {
+    o = o || {};
+    return `<header>
+        ${o.back ? `<a class="ico" href="${o.back}" aria-label="Назад">${icon("back")}</a>` : ""}
+        <h1${o.cls ? ` class="${o.cls}"` : ""}>${esc(title)}</h1>
+        ${o.extra || ""}
+        ${o.noGear ? "" : `<a class="ico" href="#/settings" aria-label="Настройки">${icon("gear")}</a>`}
+      </header>`;
+  }
+
+  function homeHero() {
+    const list = programs().map(p => {
+      const last = lastOf(p.kind);
+      return { p: p, last: last, days: last ? daysAgo(last.date) : null };
+    });
+    const name = p => esc(kindLabel(p.kind)) + " · " + esc(p.title);
+    const ago = x => x.days === null ? "ещё не было" : fmtAgo(x.days);
+    const isOld = x => x.days !== null && x.days >= 14;
+    const lifted = s => { const v = sessionStats(s).volume; return v ? "поднял " + fmtNum(Math.round(v)) + " кг" : ""; };
+
+    const now = sessionByDate(today());
+    if (now) {
+      const p = prog(now.kind), t = sessionStats(now), done = now.closed || now.endedAt;
+      const title = done
+        ? "Сегодня сделано: " + (p ? name(p) : "свободная тренировка")
+        : "Продолжить " + (p ? name(p) : "свободную тренировку");
+      const sub = [t.exTotal ? t.exDone + " из " + plural(t.exTotal, "упражнения", "упражнений", "упражнений") : "", lifted(now)]
+        .filter(Boolean).join(" · ");
+      return `<button class="start main" data-go="#/day/${today()}"><b>${title}</b>${sub ? `<span>${sub}</span>` : ""}</button>
+        ${list.filter(x => x.p.kind !== now.kind && (x.days === null || isOld(x)))
+          .map(x => `<p class="muted" style="margin:8px 0 0">${name(x.p)} — ${ago(x)}</p>`).join("")}`;
+    }
+    if (!list.length) return `<button class="btn full" data-go="#/train">Начать тренировку</button>`;
+
+    const main = list.filter(x => x.last).sort((a, b) => b.last.date.localeCompare(a.last.date))[0] || list[0];
+    const rest = list.filter(x => x !== main);
+    const sub = [ago(main), main.last ? lifted(main.last) : ""].filter(Boolean).join(" · ");
+    return `
+      <button class="start main" data-start="${esc(main.p.kind)}"><b>Начать ${name(main.p)}</b><span>${sub}</span></button>
+      ${rest.length ? `<div class="starts">${rest.map(x =>
+        `<button class="start" data-start="${esc(x.p.kind)}"><b>${name(x.p)}</b><span class="${isOld(x) ? "old" : ""}">${ago(x)}</span></button>`).join("")}</div>` : ""}
+      <button class="btn ghost full" data-act="free-day" style="margin-top:${rest.length ? 0 : 8}px">Свободная тренировка</button>`;
+  }
+
   function calView() {
     const d = new Date(state.cal.getFullYear(), state.cal.getMonth(), 1);
     const start = (d.getDay() + 6) % 7;
@@ -1291,6 +1529,7 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
       const s = sessionByDate(date);
       let classes = "day";
       if (date === today()) classes += " on";
+      else if (date > today()) classes += " later";
       if (s) {
         classes += " " + kindClass(s.kind);
         if (sessionStatus(s) !== "complete") classes += " part";
@@ -1300,46 +1539,38 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     }
     const empty = state.sessions.length === 0;
     const curMonth = iso(d).slice(0, 7);
-    const monthSessions = state.sessions.filter(s => s.date.slice(0, 7) === curMonth);
+    const count = m => state.sessions.filter(s => s.date.slice(0, 7) === m && isReal(s)).length;
+    const before = new Date(d.getFullYear(), d.getMonth() - 1, 1), prevMonth = iso(before).slice(0, 7);
+    const hasBefore = state.sessions.some(s => s.date.slice(0, 7) <= prevMonth);
+    const hasPart = cells.some(c => c.indexOf(" part") > -1);
+    const dateTitle = new Date().toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" });
     const isThisMonth = curMonth === today().slice(0, 7);
 
-    const todaySess = sessionByDate(today());
-    const hero = todaySess
-      ? `<button class="btn full" data-go="#/day/${today()}">Продолжить ${esc(kindLabel(todaySess.kind))} · ${esc((prog(todaySess.kind) || {}).title || "")}</button>`
-      : `<button class="btn full" data-go="#/train">Начать тренировку</button>`;
-
-    // Какая программа давно не делалась — иначе это замечаешь, только
-    // пролистав календарь руками. У низа тела так выпало три месяца.
-    const stale = programs().map(p => {
-      const last = state.sessions.filter(s => s.kind === p.kind).sort((a, b) => b.date.localeCompare(a.date))[0];
-      return { p: p, days: last ? daysAgo(last.date) : null };
-    }).filter(x => x.days === null || x.days >= 14);
-
     return `
-      <header><a class="logo" href="#/">БАЗА</a><a class="ico" href="#/settings" aria-label="Настройки">⚙</a></header>
-      <h1>Календарь</h1>
-      ${hero}
-      <div class="row" style="justify-content:space-between;margin:16px 0 8px">
+      ${topBar(dateTitle.charAt(0).toUpperCase() + dateTitle.slice(1))}
+      ${homeHero()}
+      <div class="card" style="margin-top:16px;padding:10px">
+      <div class="row" style="justify-content:space-between;margin-bottom:4px">
         <button class="btn ghost" data-act="prev-m" aria-label="Предыдущий месяц">←</button>
         <strong>${MONTHS[d.getMonth()]} ${d.getFullYear()}</strong>
         <button class="btn ghost" data-act="next-m" aria-label="Следующий месяц">→</button>
       </div>
       <div class="cal">${WD.map(w=>`<b>${w}</b>`).join("")}${cells.join("")}</div>
       ${!isThisMonth ? `<button class="btn ghost full" data-act="this-month" style="margin-top:8px">Сегодня</button>` : ""}
-      <div class="legend">
-        ${programs().map(p => `<div class="legend-item"><span class="legend-color" style="background:${kindColor(p.kind)}"></span> ${esc(kindLabel(p.kind))} · ${esc(p.title)}</div>`).join("")}
-        <div class="legend-item"><span class="legend-color" style="background:var(--muted-fg);opacity:.35"></span> точка — не доделана</div>
       </div>
-      <p class="muted" style="margin-top:16px">${empty
-        ? "Журнал пуст. Нажми «Начать тренировку» или заведи свою на вкладке «Программа»."
-        : `${MONTHS[d.getMonth()]}: тренировок ${monthSessions.length}.`}</p>
+      ${empty
+        ? `<p class="muted">Журнал пуст. Начни тренировку кнопкой выше или заведи свою на вкладке «Программа».</p>`
+        : `<div class="row muted" style="justify-content:space-between;margin-top:8px">
+            <span>${MONTHS[d.getMonth()]}: ${plural(count(curMonth), "тренировка", "тренировки", "тренировок")}</span>
+            ${hasBefore ? `<span>${MONTHS[before.getMonth()]}: ${count(prevMonth)}</span>` : ""}
+          </div>`}
+      ${hasPart ? `<p class="muted" style="margin:4px 0 0">Точка на дне — тренировка не доделана.</p>` : ""}
       ${empty ? `<div class="card">
         <p class="muted" style="margin:0 0 10px">Если журнал был и пропал — скорее всего приложение открыто
         с другого адреса: браузер считает это другим сайтом и хранит данные отдельно.
         Старые записи никуда не делись, они остались у прежнего адреса.</p>
         <button class="btn ghost full" data-act="import-file">Загрузить журнал из файла</button>
       </div>` : ""}
-      ${stale.map(x => `<p class="muted">${esc(kindLabel(x.p.kind))} · ${esc(x.p.title)} — ${x.days === null ? "ни разу" : "последний раз " + x.days + " дн. назад"}.</p>`).join("")}
     `;
   }
 
@@ -1349,10 +1580,10 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     // Заголовок дня нарочно компактный: на экране в зале место нужно подходам,
     // а не дате в две строки кеглем 36.
     const title = dt.toLocaleDateString("ru-RU", { day:"numeric", month:"long", weekday:"short" });
-    const head = `
-      <header><a class="logo" href="#/">БАЗА</a><a class="ico" href="#/settings" aria-label="Настройки">⚙</a></header>
-      <p class="muted"><a href="#/" style="color:inherit">← Календарь</a></p>
-      <h1 class="day-title">${esc(title)}</h1>`;
+    const head = topBar(title.charAt(0).toUpperCase() + title.slice(1), {
+      back: "#/", cls: "day-title",
+      extra: s ? `<button class="btn ghost ico-text" data-act="rest-open">${icon("rest")}Отдых</button>` : ""
+    });
 
     if (!s) {
       if (!programs().length) {
@@ -1372,7 +1603,7 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
           <button class="btn ghost" style="text-align:left;padding:12px" data-start="${esc(p.kind)}">
             <div class="row" style="justify-content:space-between">
               <strong>${esc(kindLabel(p.kind))} · ${esc(p.title)}</strong>
-              <span class="muted">${ago === null ? "ни разу" : ago === 0 ? "сегодня" : ago + " дн. назад"}</span>
+              <span class="muted">${ago === null ? "ещё не было" : fmtAgo(ago)}</span>
             </div>
             <div class="muted">${esc(p.days || "")}${p.days ? " · " : ""}${esc(p.exercises.map(e=>e.shortName||e.name).join(" → "))}</div>
           </button>`;
@@ -1423,7 +1654,7 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
 
     const sub = log.skipped
       ? esc(log.skipReason || "не делал")
-      : (filled.length ? `${doneN} / ${filled.length} подходов` : plan || "—");
+      : (filled.length ? `${doneN} / ${log.sets.length} подходов` : plan || "—");
 
     if (!open) {
       return `<div class="card ex">
@@ -1439,31 +1670,32 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
 
     // Прошлые значения подставляются подсказкой прямо в поля: так делают
     // Hevy и Strong, и это дешевле любой отдельной строки — нуль лишней высоты.
-    const prevSets = prev ? (prevLog(id, date).sets.filter(x => x.kind !== "warmup")) : [];
+    // Галочка записывает подсказку как есть (см. setHints).
+    const hints = setHints(log, date);
+    const curId = s.closed && !state.curSet ? null : currentSetId(log);
     let workIdx = 0;
     const rows = log.sets.map(st => {
-      const isWarm = st.kind === "warmup";
-      const n = isWarm ? kindShort("warmup") : (kindShort(st.kind) || String(++workIdx));
-      const ref = isWarm ? null : prevSets[workIdx - 1];
-      const ph = (f) => ref && hasVal(ref[f]) ? fmtNum(num(ref[f])) : (f === "weightKg" ? "кг" : f === "sec" ? "сек" : "раз");
+      const h = hints[st.id];
+      const n = kindShort(st.kind) || String(++workIdx);
       const cell = (f, label) =>
         `<input inputmode="${f === "weightKg" ? "decimal" : "numeric"}" aria-label="${label}"
-           data-set="${esc(id)}:${st.id}:${f}" placeholder="${esc(ph(f))}" value="${esc(st[f] ?? "")}" />`;
+           data-set="${esc(id)}:${st.id}:${f}" placeholder="${esc(hintText(st, h, f))}" value="${esc(st[f] ?? "")}" />`;
       const body = isTime
         ? cell("sec", "Секунды")
         : cell("weightKg", "Вес") + (uni ? cell("reps", "Левая") + cell("reps2", "Правая") : cell("reps", "Повторы"));
-      // Кнопка быстрого выбора показывает ровно то, что лежит в поле: это одна
-      // и та же величина, а не вторая запись рядом. Поэтому рассинхрону
-      // неоткуда взяться — блокировать или обнулять нечего.
+      // Кнопки числа и поле показывают одну величину: подсвечено ровно то,
+      // что лежит в поле, рассинхрону взяться неоткуда.
       const qf = isTime ? "sec" : "reps";
       return `
-        <div class="set ${isTime ? "t" : uni ? "u" : ""}">
-          <button class="skind" data-kind="${esc(id)}:${st.id}" title="Тип подхода">${esc(String(n))}</button>
-          ${body}
-          <button class="quick ${hasVal(st[qf]) ? "on" : ""}" data-quick="${esc(id)}:${st.id}"
-            title="${isTime ? "Быстрый выбор секунд" : "Быстрый выбор повторений"}">${hasVal(st[qf]) ? esc(String(st[qf])) : "·"}</button>
-          <button class="check ${st.done?"on":""}" data-done="${esc(id)}:${st.id}" aria-label="Подход сделан">${st.done?"✓":""}</button>
-          ${state.editSets ? `<button class="del" data-del="${esc(id)}:${st.id}" aria-label="Убрать подход">×</button>` : ""}
+        <div class="sline ${st.id === curId ? "cur" : ""}" data-line="${esc(id)}:${st.id}">
+          <div class="set ${isTime ? "t" : uni ? "u" : ""}">
+            <button class="skind" data-kind="${esc(id)}:${st.id}" title="Тип подхода">${esc(n)}</button>
+            ${body}
+            <button class="check ${st.done?"on":""}" data-done="${esc(id)}:${st.id}" aria-label="Подход сделан">${st.done?"✓":""}</button>
+            ${state.editSets ? `<button class="del" data-del="${esc(id)}:${st.id}" aria-label="Убрать подход">×</button>` : ""}
+          </div>
+          <div class="quicks">${quickThree(id, h[qf], st.kind).map(v =>
+            `<button class="quick ${String(num(st[qf])) === String(v) ? "on" : ""}" data-quick="${esc(id)}:${st.id}" data-v="${v}">${v}</button>`).join("")}</div>
         </div>`;
     }).join("");
 
@@ -1471,13 +1703,13 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
       <button class="ex-head" data-toggle="${esc(id)}">
         <div style="flex:1">
           <h3>${esc(e.shortName || e.name)}</h3>
-          <div class="muted">${sub}</div>
         </div>
+        <span class="muted">${log.skipped ? sub : `${doneN} / ${log.sets.length}`}</span>
         <span class="muted">▴</span>
       </button>
       ${plan ? `<div class="muted">План: ${plan}</div>` : ""}
-      ${prev ? `<div class="muted">Прошлый раз ${esc(prev.date.slice(8) + "." + prev.date.slice(5,7))}: ${esc(prev.text)}</div>` : ""}
-      ${cue ? `<button class="cue" data-cue-open>С прошлого раза: ${esc(cue.text)}</button>` : ""}
+      ${prev ? `<div class="muted">Прошлый раз ${esc(fmtDay(prev.date))}: ${esc(prev.text)}</div>` : ""}
+      ${cue ? `<button class="cue" data-cue-open><b>${esc(fmtDay(cue.date))}:</b> ${esc(cue.text)}</button>` : ""}
       ${log.skipped ? `
         <p class="muted" style="margin-top:10px">Отмечено как не сделанное.</p>
         <button class="btn ghost full" data-skip="${esc(id)}" style="margin-top:8px">Вернуть в тренировку</button>
@@ -1511,24 +1743,24 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     programs().forEach(p => (p.exercises || []).forEach(e => used.add(e.id)));
     const spare = state.exercises.filter(e => !used.has(e.id));
     return `
-      <header><a class="logo" href="#/">БАЗА</a><a class="ico" href="#/settings" aria-label="Настройки">⚙</a></header>
-      <h1>Программа</h1>
+      ${topBar("Программа")}
       ${programs().length ? "" : `<div class="card"><p>Ни одной тренировки.</p><p class="muted">Тренировка — это список упражнений в нужном порядке. Их может быть сколько угодно.</p></div>`}
       ${programs().map(p => `
         <div class="card" style="margin-bottom:10px" data-edit-program="${esc(p.kind)}">
           <div class="row" style="justify-content:space-between">
-            <h3 style="margin:0">${esc(kindLabel(p.kind))} · ${esc(p.title)}</h3>
-            <span class="muted">${(p.exercises||[]).length} упр.</span>
+            <h3>${esc(kindLabel(p.kind))} · ${esc(p.title)}</h3>
+            <span class="muted" style="white-space:nowrap">Изменить ›</span>
           </div>
-          ${(p.days || p.blurb) ? `<p class="muted">${esc(p.days||"")}${p.days && p.blurb ? " · " : ""}${esc(p.blurb||"")}</p>` : ""}
-          <ol class="muted" style="margin:8px 0 0;padding-left:20px">${(p.exercises||[]).map(e =>
-            `<li>${esc(e.shortName||e.name)} · ${esc(String(e.targetSetCount||3))} × ${esc(String(e.targetReps||""))}</li>`
-          ).join("")}</ol>
+          ${(p.days || p.blurb) ? `<p class="muted" style="margin:2px 0 0">${esc(p.days||"")}${p.days && p.blurb ? " · " : ""}${esc(p.blurb||"")}</p>` : ""}
+          <ul class="plan">${(p.exercises||[]).map(e =>
+            `<li><span>${esc(e.shortName||e.name)}</span><span class="muted">${esc(String(e.targetSetCount||3))} × ${esc(String(e.targetReps||""))}</span></li>`
+          ).join("")}</ul>
         </div>`).join("")}
       <button class="btn full" data-act="new-program">+ Создать тренировку</button>
-      <h2>Упражнения</h2>
+      <details class="card all" data-all-ex ${state.allEx || !state.exercises.length ? "open" : ""}>
+      <summary><span>Все упражнения</span><span class="muted">${state.exercises.length} ${state.allEx ? "▴" : "▾"}</span></summary>
       <p class="muted">Каталог общий: одно упражнение можно поставить в несколько тренировок, история у него останется одна.</p>
-      <div class="card">
+      <div>
         ${state.exercises.length ? state.exercises.map(e => `
           <button class="pick-row" data-edit-ex="${esc(e.id)}">
             <span style="flex:1">${esc(e.shortName || e.name)}</span>
@@ -1537,6 +1769,7 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
       </div>
       <button class="btn ghost full" data-act="new-ex" style="margin-top:8px">+ Создать упражнение</button>
       ${spare.length ? `<p class="muted">Не входят ни в одну тренировку: ${spare.length}.</p>` : ""}
+      </details>
     `;
   }
 
@@ -1554,48 +1787,69 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
         if (!f.length) return;
         const work = f.filter(x => x.kind !== "warmup");
         const use = work.length ? work : f;
-        let top = null;
-        use.forEach(st => {
-          const v = isTime ? num(st.sec) : (num(st.weightKg) || 0);
-          const r = num(st.reps) || 0;
-          const sc = isTime ? (v || 0) : (v > 0 ? v : r);
-          if (top === null || sc > top) top = sc;
-        });
-        const rests = use.map(st => num(st.restSec)).filter(v => v !== "" && v > 0);
-        const avgRest = rests.length ? Math.round(rests.reduce((a, b) => a + b, 0) / rests.length) : null;
-        rows.push({ date: s.date, text: use.map(st => fmtSet(st, isTime)).join("  "),
-                    top: top, note: l.nextCue || l.note || "", rest: avgRest });
+        // Повторения и килограммы — разные величины и на одном графике не
+        // живут: подтягивания с 5 кг рисовались ниже, чем без веса.
+        rows.push({ date: s.date, text: fmtSets(use, isTime),
+                    top: isTime
+                      ? use.reduce((m, st) => Math.max(m, num(st.sec) || 0), 0)
+                      : use.reduce((m, st) => m + (num(st.reps) || num(st.reps2) || 0), 0),
+                    kg: use.reduce((m, st) => Math.max(m, num(st.weightKg) || 0), 0),
+                    note: l.nextCue || l.note || "", rest: restAverage(id, use) });
       });
     });
-    const best = bestSet(id);
-    const bars = rows.slice(0, 20).reverse().filter(r => r.top !== null);
-    const max = bars.reduce((m, r) => Math.max(m, r.top), 0) || 1;
+    const best = bestSets(id);
+    // 4 раза без веса рядом с 20 кг × 6 — не достижение: с весом вышло больше.
+    if (best.plain && best.weighted && best.plain.score <= best.weighted.score % 1000) best.plain = null;
+    const bars = rows.filter(r => r.top).slice(0, 12).reverse();
+    const weighted = !isTime && bars.some(r => r.kg > 0);
+    const mixed = weighted && bars.some(r => !r.kg);
+    // Второй график нужен, только когда вес менялся: ряд одинаковых столбиков
+    // ничего не сообщает.
+    const showKg = weighted && new Set(bars.filter(r => r.kg > 0).map(r => r.kg)).size > 1;
+    const chart = (val, cls) => {
+      const max = bars.reduce((m, r) => Math.max(m, val(r)), 0) || 1;
+      return `<div class="spark num">${bars.map(r => `<i class="${cls(r)}" data-n="${val(r) ? fmtNum(val(r)) : "–"}" style="height:${val(r) ? Math.max(4, Math.round(val(r) / max * 100)) : 0}%"></i>`).join("")}</div>
+        <div class="muted spark-ends"><span>${esc(fmtDay(bars[0].date))}</span><span>${esc(fmtDay(bars[bars.length - 1].date))}</span></div>`;
+    };
+    const bestCard = (label, text, b) => `<div class="card"><div class="muted">${label}</div>
+        <div style="font-size:24px;font-weight:600;margin-top:4px">${esc(text)}</div>
+        <div class="muted">${esc(fmtDay(b.date))}</div></div>`;
 
     return `
-      <header><a class="logo" href="#/">БАЗА</a><a class="ico" href="#/settings" aria-label="Настройки">⚙</a></header>
-      <p class="muted"><a href="#/program" style="color:inherit">← Программа</a></p>
-      <h1>${esc(e ? (e.shortName || e.name) : id)}</h1>
+      ${topBar(e ? (e.shortName || e.name) : id, { back: "#/program" })}
       ${e && e.name !== (e.shortName || e.name) ? `<p class="muted">${esc(e.name)}</p>` : ""}
-      ${best ? `<div class="card"><div class="muted">Лучший подход</div>
-        <div style="font-size:22px;margin-top:4px">${esc(fmtSet(best.st, isTime))}</div>
-        <div class="muted">${esc(best.date)}</div></div>` : ""}
-      ${bars.length > 1 ? `<h2>${isTime ? "Секунды" : "Рабочий вес"}</h2>
-        <div class="spark">${bars.map(r => `<i style="height:${Math.max(4, Math.round(r.top / max * 100))}%" title="${esc(r.date)}"></i>`).join("")}</div>
-        <p class="muted">Последние ${bars.length} тренировок, слева старые.</p>` : ""}
+      ${best.plain || best.weighted ? `<h2>Лучший подход</h2><div class="bests">
+        ${best.plain ? bestCard(isTime ? "Дольше всего" : "Без веса", isTime ? fmtSet(best.plain.st, true) : fmtTimes(best.plain.score), best.plain) : ""}
+        ${best.weighted ? bestCard("С весом", fmtSets([best.weighted.st], false), best.weighted) : ""}</div>` : ""}
+      ${bars.length > 1 ? `<h2>${isTime ? "Самый долгий подход, секунд" : "Повторений за тренировку"}</h2>
+        ${mixed ? `<div class="muted"><span class="spark-key"></span> с весом &nbsp; <span class="spark-key dim"></span> без веса</div>` : ""}
+        ${chart(r => r.top, r => mixed && !r.kg ? "dim" : "")}
+        ${showKg ? `<h2>Самый большой вес, кг</h2>${chart(r => r.kg, r => r.kg ? "" : "none")}` : ""}` : ""}
       <h2>История</h2>
       ${rows.length ? `<div class="card hist">${rows.map(r => `
         <div class="hist-row">
-          <a class="muted" href="#/day/${esc(r.date)}" style="color:inherit">${esc(r.date.slice(8) + "." + r.date.slice(5,7) + "." + r.date.slice(2,4))}</a>
+          <a class="muted" href="#/day/${esc(r.date)}" style="color:inherit">${esc(fmtDay(r.date))}</a>
           <div>${esc(r.text)}${r.rest ? ` <span class="muted">отдых ${fmtRest(r.rest)}</span>` : ""}${r.note ? `<div class="muted">${esc(r.note)}</div>` : ""}</div>
         </div>`).join("")}</div>` : `<p class="muted">Ещё не делалось.</p>`}
       <button class="btn ghost full" data-edit-ex="${esc(id)}" style="margin-top:12px">Настроить упражнение</button>
     `;
   }
 
+  // Просим браузер не вычищать журнал, когда на телефоне кончается место.
+  // Ответ показываем в настройках: null — спросить не у кого.
+  let kept = null;
+  function askKeep() {
+    const st = navigator.storage;
+    if (!st || !st.persist) return;
+    st.persisted().then(yes => yes || st.persist()).then(yes => {
+      kept = !!yes;
+      if (route().name === "settings") render();
+    }).catch(() => {});
+  }
+
   function settingsView() {
     return `
-      <header><a class="logo" href="#/">БАЗА</a><a class="ico" href="#/settings">⚙</a></header>
-      <h1>Настройки</h1>
+      ${topBar("Настройки", { back: "#/", noGear: true })}
       <h2>Тема</h2>
       <div class="chips" style="grid-template-columns:1fr 1fr 1fr">
         ${[["auto","Авто"],["light","Светлая"],["dark","Тёмная"]].map(([id,l]) =>
@@ -1613,8 +1867,10 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
       за 10 секунд до конца — короткая нота.</p>
       <div class="grid">
         <button class="btn ghost full" data-act="mute">Звук: ${state.soundOn?"включён":"выключен"}</button>
-        <button class="btn ghost full" data-act="vibe">Вибрация: ${state.vibrateOn?"включена":"выключена"}</button>
+        ${typeof navigator.vibrate === "function" ? `<button class="btn ghost full" data-act="vibe">Вибрация: ${state.vibrateOn?"включена":"выключена"}</button>` : ""}
+        ${navigator.audioSession ? `<button class="btn ghost full" data-act="silent">Сигнал в беззвучном режиме: ${state.silentOk?"да":"нет"}</button>` : ""}
       </div>
+      ${navigator.audioSession ? `<p class="muted">С «да» сигнал слышно и при выключенном звонке, но музыка на это время может встать на паузу.</p>` : ""}
       <p class="muted">Пока экран заблокирован, браузер звук не даёт: это ограничение Safari, а не настройка.</p>
       <h2>Паузы между подходами</h2>
       <p class="muted">Базовое — ${fmtRest(EX_GROUPS.compound.rest)}, изолированное — ${fmtRest(EX_GROUPS.isolation.rest)},
@@ -1625,7 +1881,8 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
       <h2>Данные</h2>
       <p class="muted">Журнал лежит в памяти браузера на этом телефоне, не в облаке.
       Тренировок: ${state.sessions.length}, упражнений в каталоге: ${state.exercises.length}.
-      ${exportAge()}</p>
+      ${exportAge()}
+      ${kept === null ? "" : kept ? "Браузер обещал не удалять журнал сам." : "Браузер не обещает хранить журнал вечно — копия обязательна."}</p>
       <div class="grid">
         <button class="btn full" data-act="export">Скачать копию журнала</button>
         <button class="btn ghost full" data-act="import-file">Загрузить из файла</button>
@@ -1660,7 +1917,7 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
   function exportAge() {
     if (!state.lastExport) return "Копию ещё ни разу не скачивали.";
     const d = Math.round((Date.now() - state.lastExport) / 86400000);
-    return d <= 0 ? "Копия скачана сегодня." : `Последняя копия ${d} дн. назад.`;
+    return d <= 0 ? "Копия скачана сегодня." : `Последняя копия — ${fmtAgo(d)}.`;
   }
 
   // Постоянная подсказка (state.cues) и пометка конкретного дня (log.nextCue)
@@ -1697,7 +1954,29 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     return out;
   }
 
-  const NOTE_LABEL = { global: "Постоянная подсказка", note: "Что было", nextCue: "На следующий раз", session: "Заметка дня" };
+  // Поле у заметки давно одно, поэтому и подпись одна: «Что было» и «На
+  // следующий раз» различали только старые записи.
+  const NOTE_LABEL = { global: "Постоянная подсказка", note: "Заметка", nextCue: "Заметка", session: "Заметка дня" };
+
+  // Карточка на упражнение: сверху последняя запись, остальные под «Ещё N».
+  // Лентой это была сотня карточек, где одно упражнение повторялось десятки раз.
+  function noteGroups(list) {
+    const map = {};
+    list.forEach(n => {
+      const key = n.exerciseId || "day";
+      (map[key] = map[key] || { key: key, id: n.exerciseId, name: n.exerciseId ? n.exerciseName : "Заметки дня", items: [] }).items.push(n);
+    });
+    // Порядок упражнений при равной дате — как в программах.
+    const order = [];
+    programs().forEach(p => (p.exercises || []).forEach(e => order.push(e.id)));
+    const place = g => { const i = order.indexOf(g.id); return i < 0 ? order.length : i; };
+    // В один день свежее та, что всплывает перед упражнением (nextCue).
+    const rank = n => n.type === "nextCue" ? 0 : 1;
+    return Object.keys(map).map(k => map[k]).map(g => {
+      g.items.sort((a, b) => (b.date || "").localeCompare(a.date || "") || rank(a) - rank(b));
+      return g;
+    }).sort((a, b) => (b.items[0].date || "").localeCompare(a.items[0].date || "") || place(a) - place(b));
+  }
 
   function notesView() {
     const all = getAllNotes();
@@ -1705,25 +1984,27 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     const list = q
       ? all.filter(n => (n.text + " " + n.exerciseName).toLowerCase().includes(q))
       : all;
+    const when = n => n.date ? esc(fmtDay(n.date)) + (n.type === "session" ? " · " + esc(n.exerciseName) : "") : NOTE_LABEL.global;
+    const card = g => {
+      const first = g.items[0], rest = g.items.slice(1);
+      const open = q || state.openNotes[g.key];      // при поиске всё найденное видно сразу
+      return `
+        <div class="card note-card">
+          <div class="note-head">
+            ${g.id ? `<a href="#/ex/${encodeURIComponent(g.id)}" aria-label="${esc(g.name)}, вся история">${esc(g.name)} ›</a>` : `<b>${g.name}</b>`}
+            <span class="muted">${when(first)}</span>
+          </div>
+          <button class="note-row" data-edit-note="${esc(noteKey(first))}">${esc(first.text.trim())}</button>
+          ${open ? rest.map(n => `<button class="note-row old" data-edit-note="${esc(noteKey(n))}"><span class="muted">${when(n)}</span>${esc(n.text.trim())}</button>`).join("") : ""}
+          ${rest.length && !q ? `<button class="note-more muted" data-notes-more="${esc(g.key)}">${open ? "Свернуть ▴" : `Ещё ${rest.length} ▾`}</button>` : ""}
+        </div>`;
+    };
     return `
-      <header><a class="logo" href="#/">БАЗА</a><a class="ico" href="#/settings" aria-label="Настройки">⚙</a></header>
-      <h1>Заметки</h1>
-      <input id="note-search" class="note" style="min-height:44px" inputmode="search"
+      ${topBar("Заметки")}
+      <input id="note-search" class="note" style="margin:0" inputmode="search"
              placeholder="Поиск по заметкам" value="${esc(state.query)}" />
-      <p class="muted">${q ? `Найдено: ${list.length} из ${all.length}.` : `Всего: ${all.length}.`}</p>
-      ${list.map(n => `
-        <div class="card" style="margin-bottom:10px">
-          <div class="row" style="justify-content:space-between">
-            <strong>${esc(n.exerciseName)}</strong>
-            <span class="muted">${n.date ? esc(n.date) : NOTE_LABEL.global}</span>
-          </div>
-          ${n.date ? `<div class="muted" style="margin-top:2px">${NOTE_LABEL[n.type] || ""}</div>` : ""}
-          <p style="margin:8px 0 10px">${esc(n.text)}</p>
-          <div class="row">
-            <button class="btn ghost" data-edit-note="${esc(noteKey(n))}">Изменить</button>
-            ${n.exerciseId ? `<a class="btn ghost" href="#/ex/${encodeURIComponent(n.exerciseId)}">История</a>` : ""}
-          </div>
-        </div>`).join("") || '<p class="muted">Ничего не нашлось.</p>'}
+      <p class="muted" style="margin:8px 0">${q ? `Найдено: ${list.length} из ${all.length}.` : all.length ? `Всего записей: ${all.length}. Коснись текста, чтобы изменить.` : ""}</p>
+      ${noteGroups(list).map(card).join("") || `<p class="muted">${q ? "Ничего не нашлось." : "Заметок пока нет. Они появятся здесь из тренировок."}</p>`}
     `;
   }
   // Ключ вместо позиции в списке: список пересобирается и перестраивается,
@@ -1851,18 +2132,32 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     const syncQuick = (eid, sid, value) => {
       const key = eid + ":" + sid;
       root.querySelectorAll("[data-quick]").forEach(b => {
-        if (b.getAttribute("data-quick") !== key) return;
-        b.textContent = hasVal(value) ? String(value) : "·";
-        b.classList.toggle("on", hasVal(value));
+        if (b.getAttribute("data-quick") === key) b.classList.toggle("on", b.getAttribute("data-v") === String(num(value)));
+      });
+    };
+    // Подсказки и текущий подход обновляются на месте: перерисовка закрыла бы
+    // на iPhone клавиатуру.
+    const refreshSets = (eid) => {
+      const log = findLog(r.date, eid);
+      if (!log) return;
+      const hints = setHints(log, r.date), cur = currentSetId(log);
+      log.sets.forEach(st => {
+        const line = root.querySelector(`[data-line="${CSS.escape(eid + ":" + st.id)}"]`);
+        if (!line) return;
+        line.classList.toggle("cur", st.id === cur);
+        line.querySelectorAll("input[data-set]").forEach(inp => {
+          inp.placeholder = hintText(st, hints[st.id], inp.getAttribute("data-set").split(":")[2]);
+        });
       });
     };
 
     root.querySelectorAll("[data-go]").forEach(el => el.onclick = () => { location.hash = el.getAttribute("data-go"); });
     root.querySelectorAll("[data-act]").forEach(el => el.onclick = () => act(el.getAttribute("data-act"), r));
-    root.querySelectorAll("[data-start]").forEach(el => el.onclick = () => startSession(r.date, el.getAttribute("data-start")));
+    root.querySelectorAll("[data-start]").forEach(el => el.onclick = () => startSession(r.date || today(), el.getAttribute("data-start")));
     root.querySelectorAll("[data-toggle]").forEach(el => el.onclick = () => {
       const id = el.getAttribute("data-toggle");
       state.openEx = state.openEx === id ? null : id;
+      state.curSet = null;
       render();
     });
 
@@ -1873,34 +2168,58 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
       const [eid, sid] = el.getAttribute("data-done").split(":");
       const st = findSet(r.date, eid, sid);
       if (!st) return;
+      const qf = exIsTime(eid) ? "sec" : "reps";
+      if (!st.done) {
+        // Пустые поля получают то, что стояло в них серым. Набранное руками
+        // не трогаем.
+        const h = setHints(findLog(r.date, eid), r.date)[sid], put = {};
+        setFields(eid).forEach(f => {
+          // На iPhone касание ✓ не уводит курсор из поля, и «7,5» легло бы
+          // на диск строкой с запятой — приводим к числу здесь же.
+          if (hasVal(st[f])) { if (num(st[f]) !== "") st[f] = num(st[f]); return; }
+          if (!hasVal(h[f])) return;
+          st[f] = put[f] = h[f];
+          syncSet(eid, sid, f, h[f]);
+        });
+        autoPut[sid] = put;
+        state.curSet = null;
+      } else {
+        const put = autoPut[sid] || {};
+        Object.keys(put).forEach(f => {
+          if (st[f] === put[f]) { st[f] = ""; syncSet(eid, sid, f, ""); }
+        });
+        delete autoPut[sid];
+        state.curSet = sid;
+      }
       st.done = !st.done;
       el.classList.toggle("on", st.done);
       el.textContent = st.done ? "✓" : "";
+      syncQuick(eid, sid, st[qf]);
+      refreshSets(eid);
       refreshExHead(r.date, eid);
       if (st.done && !exIsTime(eid)) startRestFor(r.date, eid, st);
-      persist();
+      // Следующий подход не должен прятаться под полосой отдыха.
+      const nextLine = st.done && root.querySelector(".sline.cur");
+      if (nextLine) nextLine.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      persist(true);
     });
 
-    // Быстрый выбор: перебирает числа этого упражнения и пишет их прямо
-    // в поле повторений (у упражнений на время — в поле секунд). Экран не
-    // перерисовывается, иначе на iPhone закрывалась бы клавиатура соседнего
-    // поля — та же причина, что и у отметки ✓.
+    // Быстрый выбор: одно касание — одно число, сразу в поле повторений
+    // (у упражнений на время — секунд). Повторное касание очищает: промахнулся —
+    // не лезешь стирать клавиатурой.
     root.querySelectorAll("[data-quick]").forEach(el => el.onclick = () => {
       const [eid, sid] = el.getAttribute("data-quick").split(":");
       const st = findSet(r.date, eid, sid);
       if (!st) return;
       const isTime = exIsTime(eid), field = isTime ? "sec" : "reps";
-      // Пустое значение замыкает круг: промахнулся — дотыкал до чистого поля,
-      // а не лезешь стирать клавиатурой.
-      const cycle = quickValues(eid).concat([""]);
-      const cur = num(st[field]);
-      const i = cycle.findIndex(v => String(v) === String(cur));
-      const next = cycle[(i + 1) % cycle.length];   // не нашлось — начинаем с первого
+      const v = num(el.getAttribute("data-v"));
+      const next = String(num(st[field])) === String(v) ? "" : v;
       st[field] = next;
       syncSet(eid, sid, field, next);
       // Одностороннее упражнение: обе руки сразу, разницу правишь руками.
       if (!isTime && exIsUni(eid)) { st.reps2 = next; syncSet(eid, sid, "reps2", next); }
       syncQuick(eid, sid, next);
+      refreshSets(eid);
       refreshExHead(r.date, eid);
       persist(true);
     });
@@ -1948,13 +2267,19 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
           st[field] = v;
           if (el.value.trim() !== "" && String(v) !== el.value.trim()) el.value = v === "" ? "" : String(v);
           if (field === "reps" || field === "sec") syncQuick(eid, sid, v);
+          refreshSets(eid);
           refreshExHead(r.date, eid);
           persist(true);
         } else {
           st[field] = el.value;
           if (field === "reps" || field === "sec") syncQuick(eid, sid, el.value);
+          refreshSets(eid);
           persist();
         }
+      };
+      el.onfocus = () => {
+        const [eid, sid] = el.getAttribute("data-set").split(":");
+        if (state.curSet !== sid) { state.curSet = sid; refreshSets(eid); }
       };
       el.oninput = () => apply(false);
       el.onblur = () => apply(true);
@@ -1969,7 +2294,7 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
 
     root.querySelectorAll("[data-cue-open]").forEach(el => el.onclick = () => el.classList.toggle("open"));
     // Заметка у упражнения теперь одна и пишется в nextCue — ту самую, что
-    // всплывает строкой «С прошлого раза». Старое поле note писалось в пустоту:
+    // всплывает перед упражнением строкой с датой. Старое поле note писалось в пустоту:
     // перед следующей тренировкой его никто не показывал. Данные не трогаем:
     // старые записи видны в истории, под полем и на экране «Заметки».
     // Пометка на следующий раз больше НЕ копируется в постоянные подсказки:
@@ -1982,6 +2307,14 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     if (sn) sn.onchange = () => {
       const s = sessionByDate(r.date);
       if (s) { s.notes = sn.value; persist(true); }
+    };
+
+    // Список упражнений помнит, что его раскрыли: иначе он захлопывался бы
+    // после каждой правки упражнения.
+    const all = root.querySelector("[data-all-ex]");
+    if (all) all.ontoggle = () => {
+      state.allEx = all.open;
+      all.querySelector("summary .muted").textContent = state.exercises.length + (all.open ? " ▴" : " ▾");
     };
 
     const q = root.querySelector("#note-search");
@@ -2013,6 +2346,11 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     root.querySelectorAll("[data-edit-ex]").forEach(el => {
       el.onclick = () => openExerciseEditor(el.getAttribute("data-edit-ex"));
     });
+    root.querySelectorAll("[data-notes-more]").forEach(el => el.onclick = () => {
+      const k = el.getAttribute("data-notes-more");
+      state.openNotes[k] = !state.openNotes[k];
+      render();
+    });
     root.querySelectorAll("[data-edit-note]").forEach(el => {
       el.onclick = () => openNoteEditor(el.getAttribute("data-edit-note"));
     });
@@ -2027,8 +2365,8 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     const card = document.querySelector(`[data-toggle="${CSS.escape(eid)}"]`);
     if (card) {
       const sub = card.querySelector(".muted");
-      if (sub && !log.skipped && filled.length) {
-        sub.textContent = `${filled.filter(x => x.done).length} / ${filled.length} подходов`;
+      if (sub && !log.skipped) {
+        sub.textContent = `${filled.filter(x => x.done).length} / ${log.sets.length}`;
       }
     }
     const t = sessionStats(s);
@@ -2099,9 +2437,13 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     if (name === "toggle-edit-sets") { state.editSets = !state.editSets; render(); }
 
     if (name === "free-day") {
-      state.sessions.push({ id: uid(), date: r.date, kind: "—", startedAt: Date.now(), notes: "", exercises: [] });
-      lastKnownCount = state.sessions.length;
-      persist(true); render();
+      const date = r.date || today();
+      if (!sessionByDate(date)) {
+        state.sessions.push({ id: uid(), date: date, kind: "—", startedAt: Date.now(), notes: "", exercises: [] });
+        lastKnownCount = state.sessions.length;
+        persist(true);
+      }
+      showDay(date);
     }
     if (name === "add-ex") openPicker(r.date);
 
@@ -2123,7 +2465,7 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
       s.reopened = true;            // чтобы автозакрытие не захлопнуло его обратно
       (s.exercises || []).forEach(e => {
         if (e.skipped && e.skipReason === "не делал") { e.skipped = false; e.skipReason = ""; }
-        if (!e.skipped && !(e.sets || []).length) e.sets = newLog(e.exerciseId, (exMeta(e.exerciseId)||{}).targetSetCount || 3).sets;
+        if (!e.skipped && !(e.sets || []).length) e.sets = newLog(e.exerciseId, (exMeta(e.exerciseId)||{}).targetSetCount || 3, s.date).sets;
       });
       persist(true); render();
     }
@@ -2137,6 +2479,8 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
       render();
     }
 
+    if (name === "rest-open") { state.timerPanelOpen = true; renderTimer(); }
+    if (name === "silent") { state.silentOk = !state.silentOk; persist(true); render(); previewChime(state.chimeId); }
     if (name === "mute") { state.soundOn = !state.soundOn; persist(true); render(); }
     if (name === "vibe") { state.vibrateOn = !state.vibrateOn; if (state.vibrateOn) buzz([60]); persist(true); render(); }
     if (name === "new-program") openProgramEditor(null);
@@ -2282,8 +2626,8 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
         <div class="row" style="margin-top:4px">
           <input type="number" inputmode="numeric" aria-label="Подходов" value="${esc(String(ex.targetSetCount || 3))}" data-ex-sets="${i}" style="width:64px;height:44px;text-align:center" />
           <span class="muted">×</span>
-          <input type="text" aria-label="Повторы" value="${esc(String(ex.targetReps || "8–12"))}" data-ex-reps="${i}" style="flex:1;height:44px;padding:0 10px" />
-          <button class="btn ghost" data-ex-open="${esc(ex.id)}" aria-label="Настроить упражнение">⚙</button>
+          <input type="text" aria-label="Повторы" value="${esc(String(ex.targetReps || "8–12"))}" data-ex-reps="${i}" style="flex:1;min-width:0;height:44px;padding:0 10px" />
+          <button class="btn ghost" data-ex-open="${esc(ex.id)}" aria-label="Настроить упражнение">${icon("gear")}</button>
         </div>
       </div>`;
     }).join("");
@@ -2417,7 +2761,7 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
         </div>
         <button class="btn ${tempEx.unilateral ? "" : "ghost"} full" id="ex-uni" style="margin-top:8px">Левая и правая отдельно: ${tempEx.unilateral ? "да" : "нет"}</button>
         <label class="muted" style="margin-top:8px;display:block">Тип упражнения — от него пауза</label>
-        <div class="chips" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="chips wrap">
           ${Object.keys(EX_GROUPS).map(g =>
             `<button class="btn ${tempEx.group === g ? "" : "ghost"}" data-group="${g}">${EX_GROUPS[g].label}</button>`).join("")}
         </div>
@@ -2426,7 +2770,7 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
         <input id="ex-rest" type="number" inputmode="numeric" value="${esc(String(tempEx.restSec || EX_GROUPS.isolation.rest))}" style="width:100%;height:44px;padding:0 12px" />
         <label class="muted" style="margin-top:8px;display:block">Описание техники</label>
         <textarea id="ex-notes" class="note">${esc(tempEx.notes || "")}</textarea>
-        <label class="muted" style="margin-top:8px;display:block">Постоянная подсказка — видна всегда</label>
+        <label class="muted" style="margin-top:8px;display:block">Постоянная подсказка — видна в «Заметках»</label>
         <textarea id="ex-cue" class="note">${esc(tempEx._cue !== undefined ? tempEx._cue : (state.cues[tempEx.id] || ""))}</textarea>
         ${inUse.length ? `<p class="muted">В тренировках: ${esc(inUse.join(", "))}.</p>` : `<p class="muted">Пока не входит ни в одну тренировку.</p>`}
         <div class="btn-row">
@@ -2556,7 +2900,7 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
         const s = sessionByDate(pickDate);
         if (s) {
           const meta = state.exercises.find(x => x.id === id) || {};
-          s.exercises.push(newLog(id, meta.targetSetCount || 3));
+          s.exercises.push(newLog(id, meta.targetSetCount || 3, pickDate));
           state.openEx = id;
         }
         persist(true); closePicker(); render();
@@ -2579,11 +2923,11 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     modal.innerHTML = `
       <div class="box">
         <h2>${esc(NOTE_LABEL[note.type] || "Заметка")}</h2>
-        <p class="muted">${esc(note.exerciseName)}${note.date ? " · " + esc(note.date) : ""}</p>
+        <p class="muted">${esc(note.exerciseName)}${note.date ? " · " + esc(fmtDay(note.date)) : ""}</p>
         <textarea id="note-edit-text" class="note" style="min-height:140px">${esc(note.text)}</textarea>
         <p class="muted">${note.type === "global"
-          ? "Постоянная подсказка видна перед каждым подходом этого упражнения."
-          : "Заметка привязана к этому дню и больше нигде не меняется."}</p>
+          ? "Не привязана ко дню. Видна здесь и в карточке упражнения. Пустой текст удалит её."
+          : "Привязана к этому дню и больше нигде не меняется. Пустой текст удалит её."}</p>
         <div class="btn-row">
           <button class="btn" id="save-note-btn" style="flex:1">Сохранить</button>
           <button class="btn ghost" id="cancel-note-btn">Отмена</button>
@@ -2632,6 +2976,8 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     const left = restLeft();
     const running = state.restUntil && left > 0;
     const done = state.restUntil && left === 0;
+    holdScreen(!!running);
+    document.body.classList.toggle("resting", !!running);
 
     if (done) {
       if (!rang) { rang = true; startChime(); }
@@ -2647,7 +2993,7 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
       document.getElementById("stop-rest").onclick = skipRest;
       // Та же мерка, что и у «+30 с»: прибавляем к остатку. Здесь он нулевой —
       // пауза отзвонила, — поэтому выходит ровно минута.
-      document.getElementById("more-min").onclick = () => startRest(restLeft() + 60, state.restExId);
+      document.getElementById("more-min").onclick = () => startRest(restLeft() + 60, state.restExId, true);
       return;
     }
 
@@ -2657,15 +3003,26 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
       return;
     }
 
-    const btnClass = running ? "fab-timer running" : "fab-timer";
-    const btnContent = running
-      ? `<span class="timer-value">${fmtRest(left)}</span>`
-      : `<span class="timer-icon">⏱</span>`;
-    root.innerHTML = `<button class="${btnClass}" id="fab-timer-btn" aria-label="Таймер отдыха">${btnContent}</button>`;
-    document.getElementById("fab-timer-btn").onclick = () => {
-      state.timerPanelOpen = true;
-      renderTimer();
-    };
+    if (!running) { root.innerHTML = ""; return; }
+    root.innerHTML = `<div class="rest-bar">
+      <i class="rest-line" id="rest-line" style="width:${restPart(left)}%"></i>
+      <button class="rest-time" id="rest-open" aria-label="Отдых, выбрать другую паузу">
+        <b id="timer-display">${fmtRest(left)}</b>
+        <span>отдых${state.restExId ? " · " + esc(exName(state.restExId)) : ""}</span>
+      </button>
+      <button class="btn ghost" id="minus30" aria-label="Убавить 30 секунд">−30</button>
+      <button class="btn ghost" id="plus30" aria-label="Прибавить 30 секунд">+30</button>
+      <button class="btn" id="stop-rest">Стоп</button>
+    </div>`;
+    document.getElementById("rest-open").onclick = () => { state.timerPanelOpen = true; renderTimer(); };
+    bindRestButtons();
+  }
+  function restPart(left) { return state.restFor ? Math.min(100, Math.round(left / state.restFor * 1000) / 10) : 0; }
+  // Одни и те же три кнопки в полосе и в развёрнутой панели.
+  function bindRestButtons() {
+    document.getElementById("plus30").onclick  = () => startRest(restLeft() + 30, state.restExId, true);
+    document.getElementById("minus30").onclick = () => startRest(Math.max(5, restLeft() - 30), state.restExId, true);
+    document.getElementById("stop-rest").onclick = skipRest;
   }
 
   function restLeft() {
@@ -2735,12 +3092,10 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
       state.editPresets = false;
       renderTimer();
     };
-    const presetStart = b => b.onclick = () => startRest(+b.getAttribute("data-sec"), state.restExId);
+    const presetStart = b => b.onclick = () => startRest(+b.getAttribute("data-sec"), state.restExId, running);
 
     if (running) {
-      document.getElementById("plus30").onclick  = () => startRest(restLeft() + 30, state.restExId);
-      document.getElementById("minus30").onclick = () => startRest(Math.max(5, restLeft() - 30), state.restExId);
-      document.getElementById("stop-rest").onclick = skipRest;
+      bindRestButtons();
       root.querySelectorAll("[data-sec]").forEach(presetStart);
       return;
     }
@@ -2797,9 +3152,9 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     if (left <= 10 && !warned) { warned = true; playWarn(); }
     const disp = document.getElementById("timer-display");
     if (disp) disp.textContent = fmtRest(left);
-    const fab = document.querySelector(".fab-timer .timer-value");
-    if (fab) fab.textContent = fmtRest(left);
-    else if (!state.timerPanelOpen && !document.querySelector(".fab-timer.running")) renderTimer();
+    else renderTimer();
+    const line = document.getElementById("rest-line");
+    if (line) line.style.width = restPart(left) + "%";
   }, 250);
 
   window.addEventListener("hashchange", render);
@@ -2836,13 +3191,15 @@ window.BAZA_DATA = {"programs":[{"kind":"A","title":"Верх тела","days":"
     writeStore: writeStore, snapshotData: snapshotData, migrate: migrate,
     sessionStats: sessionStats, sessionStatus: sessionStatus,
     num: num, prevHint: prevHint, readSnapshots: readSnapshots,
-    quickValues: quickValues, targetRange: targetRange,
+    quickValues: quickValues, quickThree: quickThree, setHints: setHints, targetRange: targetRange,
+    carriedCue: carriedCue, restAverage: restAverage, bestSets: bestSets, fmtDay: fmtDay, fmtAgo: fmtAgo, plural: plural, getAllNotes: getAllNotes,
     render: render, startRest: startRest, closePastDays: closePastDays,
     counters: function () { return { lastKnownCount: lastKnownCount, myRev: myRev, bulkOk: bulkOk }; },
     setLastKnown: function (v) { lastKnownCount = v; }
   };
 
   loadRest();
+  askKeep();
   if (!storage.broken) closePastDays();
   render();
 
